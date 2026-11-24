@@ -1,0 +1,14 @@
+{
+  "name": "my-skills-quilvian",
+  "description": "Skill pribadi alur kerja cepat Quilvian.",
+  "owner": {
+    "name": "Quilvian"
+  },
+  "plugins": [
+    {
+      "name": "my-skills-quilvian",
+      "source": "./",
+      "description": "Analisis → Planning (.md) → Implementasi → Testing untuk modul Quilvian."
+    }
+  ]
+}

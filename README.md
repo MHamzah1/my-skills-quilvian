@@ -1,0 +1,67 @@
+# My Skills Quilvian
+
+Skill pribadi untuk mengerjakan Quilvian (sistem rumah sakit) dengan alur cepat yang dibakukan pada
+24 November 2026:
+
+```text
+Analisis  →  Planning (.md)  →  Implementasi  →  Testing
+```
+
+Tidak ada rantai skill wajib, tidak ada blueprint/roadmap/laporan task. Yang ada: analisis berbukti,
+satu dokumen planning, kode yang mengikuti pola proyek, dan pengujian yang benar-benar dijalankan.
+
+## Isi
+
+| Skill | Pakai ketika | Contoh permintaan |
+| --- | --- | --- |
+| `quilvian-alur-kerja` | Ingin keempat fase dijalankan berurutan | "kerjakan sampai tuntas", "analisis lalu perbaiki layar ini" |
+| `quilvian-analisis` | Butuh analisis berbukti saja | "coba analisis menu ini", screenshot keluhan |
+| `quilvian-planning` | Butuh rencana + `PLANNING_*.md` | "buatkan planning terbaik", "simpan dalam .md" |
+| `quilvian-implementasi` | Planning sudah disetujui | "oke lanjut", "kerjakan" |
+| `quilvian-testing` | Menguji hasil kerja | "tolong diuji", "cek di browser" |
+
+Semua skill opsional. Claude memakainya bila diminta atau bila permintaannya jelas cocok.
+
+## Cara mengaktifkan
+
+**A. Workspace Quilvian (sudah dipasang).** Folder `Qulvian/.claude/skills/` berisi junction ke
+`my-skills-quilvian/skills/<skill>`. Setiap sesi Claude Code yang dibuka di folder `Qulvian` langsung
+membaca kelima skill ini. Mengubah berkas di folder ini langsung berlaku.
+
+Bila junction perlu dibuat ulang (PowerShell):
+
+```powershell
+$src = "C:\Users\Admin\Documents\Quilvian\Qulvian\my-skills-quilvian\skills"
+$dst = "C:\Users\Admin\Documents\Quilvian\Qulvian\.claude\skills"
+New-Item -ItemType Directory -Force $dst | Out-Null
+Get-ChildItem $src -Directory | ForEach-Object {
+  if (-not (Test-Path "$dst\$($_.Name)")) { New-Item -ItemType Junction -Path "$dst\$($_.Name)" -Target $_.FullName | Out-Null }
+}
+```
+
+**B. Sebagai plugin (opsional, untuk dibagikan).** Di Claude Code:
+
+```text
+/plugin marketplace add C:\Users\Admin\Documents\Quilvian\Qulvian\my-skills-quilvian
+/plugin install my-skills-quilvian@my-skills-quilvian
+```
+
+Pilih salah satu cara saja; memasang keduanya membuat skill tampil dua kali.
+
+## Skrip pendukung
+
+| Skrip | Letak | Fungsi |
+| --- | --- | --- |
+| `cek-rute.ps1` | `skills/quilvian-analisis/scripts/` | Memeriksa apakah alamat halaman benar-benar punya `page.jsx` |
+| `open-browser.ps1` | `skills/quilvian-testing/scripts/` | Membuka Chrome headed dengan port debug untuk uji live |
+| `cdp-lib.mjs` | `skills/quilvian-testing/scripts/` | Pustaka uji: login, `check()` berstatus PASS/FAIL, screenshot, isi form, cegat POST |
+| `diag-mobile.mjs` | `skills/quilvian-testing/scripts/` | Mencari elemen yang melebarkan halaman di lebar ponsel |
+| `baseline-unit-test.ps1` | `skills/quilvian-testing/scripts/` | Membandingkan unit test yang gagal sekarang dengan HEAD |
+
+Skrip uji browser disalin ke `QuilvianSystemFrontendDev/test-with-agy/scripts/` sebelum dipakai,
+karena butuh `node_modules` proyek dan aturan Quilvian menyimpan bukti uji hanya di `test-with-agy`.
+
+## Pemeliharaan
+
+Tambahkan pelajaran baru (jebakan, pola, akun uji) ke `references/` skill yang bersangkutan supaya
+sesi berikutnya tidak mengulang kesalahan yang sama.

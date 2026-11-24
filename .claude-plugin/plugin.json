@@ -1,0 +1,7 @@
+{
+  "name": "my-skills-quilvian",
+  "description": "Alur kerja cepat Quilvian: Analisis → Planning (.md) → Implementasi → Testing, dengan pola kode, jebakan, dan skrip uji browser yang sudah terbukti.",
+  "version": "1.0.0",
+  "keywords": ["quilvian", "hospital", "workflow", "analisis", "planning", "testing"],
+  "skills": ["./skills"]
+}
