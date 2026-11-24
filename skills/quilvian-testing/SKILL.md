@@ -36,6 +36,9 @@ Skenario per jenis layar ada di [references/skenario-uji.md](references/skenario
 4. **Akun uji** dibaca saat runtime oleh `account(key)` — jangan pernah menulis sandi di skrip/dokumen:
    - `superadmin` — semua izin, **tanpa** data pegawai (layanan mandiri menampilkan "belum terhubung").
    - `hrB_penyetuju` — punya data pegawai **dan** semua izin; akun utama untuk alur pegawai.
+   - `bukanAtasan_nonAdmin` — pegawai biasa (bukan atasan, bukan admin); izinnya sempit (tanpa
+     `MyLeaveRequest`), cocok menguji menu/tab yang harus tersembunyi. Akun pkb `bawahan` tidak bisa
+     login sejak 24 Nov 2026.
    - `atasan`, `asesor`, `relations`, `recruiter`, `manajer` (UAT pkb) — punya data pegawai tetapi
      izin terbatas; dipakai menguji tab/menu yang harus tersembunyi.
 5. **Jangan menulis database.** Cegat setiap POST/PUT/DELETE dengan `mockJson(page, regex, "POST",

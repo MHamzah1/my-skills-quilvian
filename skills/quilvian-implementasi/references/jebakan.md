@@ -14,6 +14,7 @@ Setiap baris berasal dari kejadian nyata. Tambahkan baris baru setiap menemukan 
 | `ClinicalSectionNav` mendatar di ponsel | Tiap item selebar layar, hanya satu terlihat | `.shell > div > aside nav > button { width: auto; }` |
 | `ClinicalPageHeader` di ponsel | Tombol aksi terjepit, teks tersusun per huruf | `className` header + media query `flex-direction: column` dan `white-space: nowrap` pada wadah tombol |
 | Label navigasi panjang | Terpotong "Data Kepegawaian Sa…" | Pendekkan label (≤ 18 karakter) |
+| `DataTable` bersama di area tengah workspace | `.dataTable { min-width: max(840px, 100%) }` sedangkan area tengah ±566 px (layar 1440) → kolom Status/Aksi terdorong keluar, tabel bergeser | Kolom sesedikit mungkin (gabungkan baris pendukung) + kelas lokal `.compactTable table { min-width: 520px }` di `self-service-workspace.module.css`; ukur `table.width` vs wadah |
 | `StatusBadge status={label}` | Lencana tanpa warna | `status` hanya kunci sah; teks lewat `label` / peta status |
 | Tailwind (`text-sm`, `grid-cols-2`) | Tidak berpengaruh apa pun | CSS Module bertoken atau utility Bootstrap yang ada |
 
@@ -34,7 +35,8 @@ Setiap baris berasal dari kejadian nyata. Tambahkan baris baru setiap menemukan 
 
 | Jebakan | Gejala | Perbaikan |
 | --- | --- | --- |
-| Berkas CRLF (`menu-items.jsx`, banyak dokumen) | `grep` dengan `$` meleset; sisipan LF membuat akhir baris campuran | Cek `grep -c $'\r$' file` vs `wc -l`; skrip penyunting deteksi `\r\n` |
+| Berkas CRLF (`menu-items.jsx`, banyak dokumen) | `grep` dengan `$` meleset; sisipan LF membuat akhir baris campuran | Hitung byte: `python -c "b=open(p,'rb').read();c=b.count(b'\r\n');print(c,b.count(b'\n')-c)"`; samakan dengan `git show HEAD:<path>`; skrip penyunting deteksi `\r\n` |
+| `grep -c $'\r$'` di Git Bash Windows | Melaporkan semua baris "CRLF" padahal berkasnya LF (24 Nov: berkas LF dikira CRLF; konversi `sed 's/$/\r/'` hasilnya tidak konsisten antarberkas) | Jangan percaya grep untuk akhir baris; pakai hitungan byte Python di atas. Berkas baru ikuti akhir baris berkas sejenis di HEAD |
 | Git Bash mengubah argumen `/self-services` | Menjadi `C:/Program Files/Git/self-services` | `MSYS_NO_PATHCONV=1 node script.mjs "/self-services"` |
 | `git archive ... \| tar` di PowerShell 5.1 | Arsip rusak (pipa teks) | Jalankan lewat `cmd /c` atau Git Bash |
 | `bin` backend terkunci | `dotnet build` gagal menyalin DLL | `dotnet build -o <folder scratch>` |
@@ -43,3 +45,7 @@ Setiap baris berasal dari kejadian nyata. Tambahkan baris baru setiap menemukan 
 | Kalender `FilterDatePicker` di skrip uji | Terbuka di bulan nilai yang sudah terisi, bukan bulan ini — navigasi "maju N bulan" mendarat di bulan yang salah | `pickDate(page, label, "YYYY-MM-DD")` di `cdp-lib.mjs` menghitung dari bulan yang sedang tampil |
 | Banyak `*-lib.mjs` di `test-with-agy/scripts` | Skrip memuat lib tugas lain (`connect is not a function`) | Cari lib berdasarkan awalan nama berkas sendiri |
 | Skrip PowerShell tanpa `exit` | Exit code mewarisi perintah native terakhir (mis. `npm test` = 1) | Tutup skrip dengan `exit` yang bermakna |
+| `innerText` di skrip uji | Judul kartu/tajuk tabel ber-`text-transform: uppercase` terbaca "CUTI TAHUNAN\n2026" | Regex tidak peka huruf (`/i`) dan toleran spasi/baris baru |
+| Butir menu bertingkat di uji browser | Tautan sub-menu tidak ada di DOM selama grup tertutup (sidebar virtual) | Ketik alamat di `getByLabel("Cari menu sidebar")` (pencarian mencocokkan label **dan** href), lalu cek `nav[aria-label="Sidebar navigation"] a[href="..."]` |
+| Akun uji `bawahan` (pkb) | Login 401 "Invalid email or password" sejak 24 Nov | Pakai `bukanAtasan_nonAdmin` sebagai pegawai biasa — akun ini **tanpa** izin `MyLeaveRequest`, jadi bagian Cuti & Lembur memang tidak tampil |
+| Unit test mengimpor konstanta lewat `@/` | Menambah `import "@/..."` di berkas konstanta aman karena `npm run test:unit` memakai `--import ./tests/helpers/register.mjs`; menjalankan `node --test` tanpa loader itu gagal palsu | Selalu jalankan test tunggal dengan `node --import ./tests/helpers/register.mjs --test <file>` |
