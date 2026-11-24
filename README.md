@@ -24,11 +24,17 @@ Semua skill opsional. Claude memakainya bila diminta atau bila permintaannya jel
 
 ## Cara mengaktifkan
 
-**A. Workspace Quilvian (sudah dipasang).** Folder `Qulvian/.claude/skills/` berisi junction ke
-`my-skills-quilvian/skills/<skill>`. Setiap sesi Claude Code yang dibuka di folder `Qulvian` langsung
-membaca kelima skill ini. Mengubah berkas di folder ini langsung berlaku.
+**Status sekarang (24 Nov 2026): terpasang sebagai plugin, cara B, scope user.** Plugin membaca langsung
+dari folder ini (`claude plugin list` → `Read from: ...\my-skills-quilvian`), jadi mengubah berkas di
+sini berlaku di sesi Claude Code berikutnya tanpa perlu instal ulang. Di daftar skill, namanya
+berawalan plugin, misalnya `my-skills-quilvian:quilvian-alur-kerja`. Junction cara A sudah dilepas agar
+skill tidak tampil dua kali.
 
-Bila junction perlu dibuat ulang (PowerShell):
+**A. Workspace Quilvian saja (tanpa plugin).** Folder `Qulvian/.claude/skills/` berisi junction ke
+`my-skills-quilvian/skills/<skill>`; skill hanya aktif saat Claude Code dibuka di folder `Qulvian`.
+Pakai cara ini hanya bila plugin dicopot (`claude plugin uninstall my-skills-quilvian@my-skills-quilvian`).
+
+Membuat junction (PowerShell):
 
 ```powershell
 $src = "C:\Users\Admin\Documents\Quilvian\Qulvian\my-skills-quilvian\skills"
