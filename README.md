@@ -39,14 +39,33 @@ Get-ChildItem $src -Directory | ForEach-Object {
 }
 ```
 
-**B. Sebagai plugin (opsional, untuk dibagikan).** Di Claude Code:
+**B. Sebagai plugin (opsional — hanya bila skill perlu dipakai di luar folder `Qulvian` atau
+dibagikan ke tim).** Tidak perlu bila cara A sudah aktif.
 
-```text
-/plugin marketplace add C:\Users\Admin\Documents\Quilvian\Qulvian\my-skills-quilvian
-/plugin install my-skills-quilvian@my-skills-quilvian
-```
+Ada dua tempat mengetik perintahnya; **keduanya bukan perintah bash biasa**:
 
-Pilih salah satu cara saja; memasang keduanya membuat skill tampil dua kali.
+1. Di **kotak chat Claude Code** (bukan terminal), ketik satu per satu:
+
+   ```text
+   /plugin marketplace add C:/Users/Admin/Documents/Quilvian/Qulvian/my-skills-quilvian
+   /plugin install my-skills-quilvian@my-skills-quilvian
+   ```
+
+2. Di **terminal** (Git Bash, UCRT64, PowerShell) memakai CLI `claude`:
+
+   ```bash
+   claude plugin marketplace add "C:/Users/Admin/Documents/Quilvian/Qulvian/my-skills-quilvian"
+   claude plugin install my-skills-quilvian@my-skills-quilvian
+   ```
+
+   Pakai garis miring `/` dan tanda kutip: di bash, garis miring terbalik `\` dianggap karakter escape
+   sehingga path Windows rusak.
+
+Mengetik `/plugin ...` langsung di bash menghasilkan `bash: /plugin: No such file or directory`,
+karena bash mengira `/plugin` adalah berkas di root disk.
+
+Pilih salah satu cara (A atau B) saja; memasang keduanya membuat skill tampil dua kali
+(`quilvian-analisis` dan `my-skills-quilvian:quilvian-analisis`).
 
 ## Skrip pendukung
 
