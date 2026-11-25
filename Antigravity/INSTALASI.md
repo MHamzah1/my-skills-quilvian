@@ -1,7 +1,7 @@
 # Panduan Instalasi Cepat — My Skills Quilvian (Google Antigravity)
 
-Panduan 3 langkah untuk memasang 5 skill alur kerja cepat Quilvian (`Analisis → Planning →
-Implementasi → Testing`) ke Google Antigravity lewat PowerShell.
+Panduan 3 langkah untuk memasang 6 skill alur kerja cepat Quilvian (`Analisis → Planning →
+Implementasi → Testing`, plus lingkaran `Plan & Repair` bila testing menemukan masalah) ke Google Antigravity lewat PowerShell.
 
 ---
 
@@ -17,6 +17,10 @@ cd "C:\Users\Admin\Documents\Quilvian\Qulvian\my-skills-quilvian\Antigravity"
 
 Pilih salah satu mode di bawah (instalasi ini **tidak menimpa** skill maupun `rules/` milik
 `QuilvianEngineeringSkills`):
+
+Sejak versi 1.1.0 instalasi ulang **aman dijalankan saat Antigravity sedang terbuka**: isi folder
+disamakan dengan `robocopy /MIR` tanpa menghapus folder plugin lebih dulu. Skill baru terbaca di
+percakapan/sesi Antigravity berikutnya.
 
 ### Pilihan A: Sebagai Plugin Antigravity (Direkomendasikan)
 
@@ -56,7 +60,7 @@ agy plugin install ".\.agents\plugins\my-skills-quilvian"
 
 ## 3. Verifikasi & Cara Pemakaian
 
-Pastikan seluruh 5 skill berstatus **`READY`**:
+Pastikan seluruh 6 skill berstatus **`READY`**:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\scripts\verify-installation.ps1
@@ -76,6 +80,7 @@ Gunakan skill quilvian-analisis untuk menelusuri layar ini sampai ke backend
 Gunakan skill quilvian-planning untuk membuatkan planning dalam file .md
 Gunakan skill quilvian-implementasi untuk mengerjakan planning ini
 Gunakan skill quilvian-testing untuk menguji perubahan ini di browser
+Gunakan skill quilvian-plan-repair untuk membuat plan & repair dari masalah hasil testing lalu memperbaikinya
 ```
 
 Untuk mencopot instalasi:

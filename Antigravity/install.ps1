@@ -3,17 +3,17 @@
     Instalasi My Skills Quilvian untuk Google Antigravity (AGY / IDE / CLI).
 
 .DESCRIPTION
-    Script ini memasang 5 skill alur kerja cepat Quilvian (Analisis -> Planning ->
-    Implementasi -> Testing) ke lingkungan Google Antigravity tanpa mengubah
+    Script ini memasang 6 skill alur kerja cepat Quilvian (Analisis -> Planning ->
+    Implementasi -> Testing, plus Plan & Repair bila testing menemukan masalah) ke lingkungan Google Antigravity tanpa mengubah
     skill atau rules milik QuilvianEngineeringSkills yang sudah terpasang.
 
     Mode yang tersedia:
       - Plugin        (default): Pasang sebagai plugin Antigravity di
                                  ~/.gemini/config/plugins/my-skills-quilvian (salinan)
       - PluginSymlink          : Pasang plugin sebagai Junction ke repo ini (live edit)
-      - Global                 : Salin 5 folder skill ke ~/.gemini/config/skills/
-      - Symlink                : Pasang 5 Junction skill ke ~/.gemini/config/skills/
-      - Workspace              : Salin 5 folder skill ke <TargetDir>/.agents/skills/
+      - Global                 : Salin 6 folder skill ke ~/.gemini/config/skills/
+      - Symlink                : Pasang 6 Junction skill ke ~/.gemini/config/skills/
+      - Workspace              : Salin 6 folder skill ke <TargetDir>/.agents/skills/
 
 .EXAMPLE
     .\install.ps1
@@ -68,6 +68,29 @@ function Remove-PathSafely {
         }
     } else {
         Remove-Item -LiteralPath $item.FullName -Recurse -Force
+    }
+}
+
+function Sync-DirectoryCopy {
+    # Samakan isi Dest dengan Source memakai robocopy /MIR tanpa menghapus folder Dest lebih dulu.
+    # Aman saat Antigravity sedang terbuka dan memegang handle folder plugin/skill: berkas ditimpa,
+    # berkas basi dihapus, folder yang sedang dibuka tetap utuh (lihat plan-repair-001).
+    param(
+        [Parameter(Mandatory = $true)][string]$Source,
+        [Parameter(Mandatory = $true)][string]$Dest
+    )
+
+    $existing = Get-Item -LiteralPath $Dest -Force -ErrorAction SilentlyContinue
+    if ($null -ne $existing -and (($existing.Attributes -band [System.IO.FileAttributes]::ReparsePoint) -ne 0)) {
+        # Junction sisa mode Symlink: lepas tautannya saja, folder sumber tidak tersentuh.
+        Remove-PathSafely -Path $Dest
+    }
+
+    & robocopy $Source $Dest /MIR /R:2 /W:1 /NFL /NDL /NJH /NJS /NP | Out-Null
+    $RobocopyExit = $LASTEXITCODE
+    $global:LASTEXITCODE = 0
+    if ($RobocopyExit -ge 8) {
+        throw "robocopy gagal menyalin '$Source' ke '$Dest' (exit $RobocopyExit). Tutup Antigravity lalu jalankan ulang install.ps1."
     }
 }
 
@@ -243,15 +266,14 @@ if ($IsPluginMode) {
     }
 
     if ($PSCmdlet.ShouldProcess($GlobalPluginTarget, "Pasang plugin ($Mode)")) {
-        if ($null -ne (Get-Item -LiteralPath $GlobalPluginTarget -Force -ErrorAction SilentlyContinue)) {
-            Remove-PathSafely -Path $GlobalPluginTarget
-        }
-
         if ($IsSymlinkMode) {
+            if ($null -ne (Get-Item -LiteralPath $GlobalPluginTarget -Force -ErrorAction SilentlyContinue)) {
+                Remove-PathSafely -Path $GlobalPluginTarget
+            }
             New-Item -ItemType Junction -Path $GlobalPluginTarget -Target $SourcePluginDir | Out-Null
             Write-Host "  [LINK] Plugin $PluginName -> $SourcePluginDir" -ForegroundColor Green
         } else {
-            Copy-Item -LiteralPath $SourcePluginDir -Destination $GlobalPluginTarget -Recurse -Force
+            Sync-DirectoryCopy -Source $SourcePluginDir -Dest $GlobalPluginTarget
             Write-Host "  [OK]   Plugin $PluginName terpasang ke $GlobalPluginTarget" -ForegroundColor Green
         }
     }
@@ -269,15 +291,14 @@ if ($IsPluginMode) {
     foreach ($s in $Skills) {
         $DestSkill = Join-Path $TargetSkillsVerifyDir $s.Name
         if ($PSCmdlet.ShouldProcess($DestSkill, "Pasang skill ($Mode)")) {
-            if ($null -ne (Get-Item -LiteralPath $DestSkill -Force -ErrorAction SilentlyContinue)) {
-                Remove-PathSafely -Path $DestSkill
-            }
-
             if ($IsSymlinkMode) {
+                if ($null -ne (Get-Item -LiteralPath $DestSkill -Force -ErrorAction SilentlyContinue)) {
+                    Remove-PathSafely -Path $DestSkill
+                }
                 New-Item -ItemType Junction -Path $DestSkill -Target $s.FullName | Out-Null
                 Write-Host "  [LINK] $($s.Name)" -ForegroundColor Green
             } else {
-                Copy-Item -LiteralPath $s.FullName -Destination $DestSkill -Recurse -Force
+                Sync-DirectoryCopy -Source $s.FullName -Dest $DestSkill
                 Write-Host "  [OK]   $($s.Name)" -ForegroundColor Green
             }
         }
@@ -334,6 +355,7 @@ Write-Host '  2. "Gunakan skill quilvian-analisis untuk menu/layar ..."' -Foregr
 Write-Host '  3. "Gunakan skill quilvian-planning untuk membuatkan planning ..."' -ForegroundColor Gray
 Write-Host '  4. "Gunakan skill quilvian-implementasi untuk mengerjakan planning ini"' -ForegroundColor Gray
 Write-Host '  5. "Gunakan skill quilvian-testing untuk menguji perubahan ini"' -ForegroundColor Gray
+Write-Host '  6. "Gunakan skill quilvian-plan-repair bila testing menemukan masalah"' -ForegroundColor Gray
 if ($IsPluginMode) {
     Write-Host ""
     Write-Host "Kelola plugin via CLI: agy plugin list | agy plugin disable $PluginName | agy plugin enable $PluginName" -ForegroundColor DarkGray

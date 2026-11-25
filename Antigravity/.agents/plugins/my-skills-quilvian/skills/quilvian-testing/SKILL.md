@@ -3,18 +3,21 @@ name: quilvian-testing
 description: >-
   Menguji hasil kerja Quilvian (sistem rumah sakit) secara nyata — ESLint pada
   file yang berubah dibanding HEAD, pemeriksa CSS proyek, unit test penuh
-  dibanding baseline HEAD, npm run build di samping dev server, dan uji browser
-  Chrome headed lewat CDP dengan akun uji, page.route untuk mencegat POST dan
-  menyuntik data GET (tanpa menulis database), cek lebar ponsel 390 px, lalu
-  memperbaiki kegagalan, menguji ulang, dan menulis hasil ke dokumen planning.
-  Gunakan sesudah implementasi Quilvian atau ketika pengguna meminta "uji",
-  "tes di browser", "pastikan tidak ada error".
+  dibanding baseline HEAD, npm run build di samping dev server, dan uji
+  browser Chrome headed lewat CDP dengan akun uji, page.route untuk mencegat
+  POST dan menyuntik data GET (tanpa menulis database), cek lebar ponsel 390
+  px, lalu membawa kegagalan aplikasi ke lingkaran Plan & Repair (skill
+  quilvian-plan-repair), menguji ulang, dan menulis hasil ke dokumen planning.
+  Gunakan sesudah implementasi Quilvian, sesudah perbaikan Plan & Repair (uji
+  ulang), atau ketika pengguna meminta "uji", "tes di browser", "pastikan
+  tidak ada error".
 ---
 
 # Testing Quilvian
 
 Uji apa yang benar-benar diubah, bandingkan dengan HEAD supaya kegagalan lama tidak dikira regresi,
-dan laporkan angka nyata. Kegagalan diperbaiki lalu diuji ulang sebelum laporan akhir.
+dan laporkan angka nyata. Kegagalan aplikasi dibawa ke lingkaran Plan & Repair (skill
+`quilvian-plan-repair`), lalu diuji ulang sebelum laporan akhir.
 
 Skenario per jenis layar ada di [references/skenario-uji.md](references/skenario-uji.md).
 
@@ -28,6 +31,10 @@ Skenario per jenis layar ada di [references/skenario-uji.md](references/skenario
 | 4 | Build | `npm run build` di latar belakang (aman di samping `next dev` milik pengguna; Next 16 menaruh output dev di `.next/dev`) | `✓ Compiled successfully` dan exit 0; rute baru muncul di daftar rute |
 | 5 | Browser | Lihat bagian berikut | Semua kasus PASS; screenshot sudah dilihat sendiri |
 | 6 | Ponsel | [scripts/diag-mobile.mjs](scripts/diag-mobile.mjs) pada lebar 390 px | Tidak ada elemen yang melebarkan halaman |
+
+Temuan pemeriksaan 1–4 pada kode yang baru ditulis sesi ini diperbaiki langsung (bagian dari
+implementasi). Regresi unit test yang tidak disengaja dan setiap kegagalan aplikasi di pemeriksaan 5–6
+adalah **masalah** → lingkaran Plan & Repair (langkah 9 uji browser).
 
 ## Uji browser (live, headed)
 
@@ -63,13 +70,22 @@ Skenario per jenis layar ada di [references/skenario-uji.md](references/skenario
    tampilannya benar (contoh: sel tabel menempel, modal sempit) — perbaiki yang terlihat salah.
 9. **Kegagalan skrip vs kegagalan aplikasi.** Bila FAIL karena skrip (selector salah, Escape menutup
    modal), perbaiki skrip dan ulangi hanya kasus itu (variabel `ONLY` atau argumen). Bila karena
-   aplikasi, perbaiki kode lalu ulangi semua kasus yang terdampak.
+   aplikasi, itu **masalah**: selesaikan dulu kasus lain yang tidak terhalang, lalu jalankan skill
+   `quilvian-plan-repair` (dokumen plan-repair → implementasi → uji ulang semua kasus yang terdampak).
+
+## Uji ulang sesudah Plan & Repair
+
+Jalankan kembali kasus yang gagal, kasus lain yang menyentuh berkas yang sama, dan pemeriksaan 1–4
+untuk berkas yang berubah. Tulis angka nyata ke bagian "Uji ulang" dokumen plan-repair dan ubah
+Status-nya. Masih gagal → putaran berikutnya (paling banyak dua putaran, lihat skill
+`quilvian-plan-repair`).
 
 ## Sesudah lulus
 
 1. Perbarui dokumen planning: ubah baris Status menjadi "Disetujui dan diimplementasikan <tanggal>" dan
    isi bagian **Hasil implementasi**: tabel penyimpangan dari rencana dan tabel hasil pengujian dengan
-   angka nyata (jumlah kasus, PASS/FAIL, jumlah test gagal dibanding HEAD).
+   angka nyata (jumlah kasus, PASS/FAIL, jumlah test gagal dibanding HEAD). Bila ada lingkaran
+   perbaikan, tambahkan tabel masalah yang menautkan dokumen plan-repair-nya.
 2. `git status --short` untuk daftar berkas berubah (dilaporkan, tidak di-commit).
 3. Laporan akhir mengikuti format pada skill `quilvian-alur-kerja`.
 

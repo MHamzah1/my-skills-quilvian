@@ -8,6 +8,9 @@ description: Menyusun rencana implementasi Quilvian (sistem rumah sakit) yang ko
 Satu rencana, satu dokumen. Rencana harus cukup konkret sehingga implementasi tinggal mengikuti, dan
 cukup sederhana sehingga pemilik proses rumah sakit bisa menyetujuinya dalam sekali baca.
 
+Planning untuk fitur baru, ubah desain, dan penataan ulang menu/modul. Masalah yang ditemukan saat
+testing, atau bug pada layar yang sudah berjalan, memakai skill quilvian-plan-repair.
+
 ## Langkah
 
 1. **Pastikan bahan analisis cukup.** Bila belum ada, jalankan skill quilvian-analisis lebih dulu

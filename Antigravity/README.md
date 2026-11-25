@@ -3,22 +3,26 @@
 Skill pribadi untuk mengerjakan Quilvian (sistem rumah sakit) dengan alur kerja cepat:
 
 ```text
-Analisis  →  Planning (.md)  →  Implementasi  →  Testing
+Analisis  →  Planning (.md)  →  Implementasi  →  Testing  →  laporan akhir
+
+Bila testing menemukan masalah:
+Testing  →  Masalah  →  Plan & Repair (.md)  →  Implementasi  →  Testing ulang
 ```
 
 Hasil kloning dan adaptasi penuh dari `my-skills-quilvian/Claude` agar kompatibel dengan ekosistem
 Google Antigravity (IDE, CLI `agy`, dan desktop app) serta dapat dipasang langsung lewat
 PowerShell tanpa mengganggu suite `QuilvianEngineeringSkills`.
 
-## Isi (5 Skill)
+## Isi (6 Skill)
 
 | Skill | Pakai ketika | Contoh permintaan |
 | --- | --- | --- |
-| `quilvian-alur-kerja` | Ingin keempat fase dijalankan berurutan | "kerjakan sampai tuntas", "analisis lalu perbaiki layar ini" |
+| `quilvian-alur-kerja` | Ingin keempat fase (plus lingkaran perbaikan) dijalankan berurutan | "kerjakan sampai tuntas", "analisis lalu perbaiki layar ini" |
 | `quilvian-analisis` | Butuh analisis berbukti saja | "coba analisis menu ini", screenshot keluhan |
 | `quilvian-planning` | Butuh rencana + `PLANNING_*.md` | "buatkan planning terbaik", "simpan dalam .md" |
 | `quilvian-implementasi` | Planning sudah disetujui | "oke lanjut", "kerjakan" |
 | `quilvian-testing` | Menguji hasil kerja | "tolong diuji", "cek di browser" |
+| `quilvian-plan-repair` | Testing menemukan masalah, atau ada bug di layar yang sudah berjalan | "uji gagal, tolong perbaiki", "ada error di layar ini, perbaiki" |
 
 ## Susunan Folder
 
@@ -33,8 +37,11 @@ my-skills-quilvian/Antigravity/
 │               ├── quilvian-alur-kerja/
 │               ├── quilvian-analisis/
 │               ├── quilvian-implementasi/
+│               ├── quilvian-plan-repair/
 │               ├── quilvian-planning/
 │               └── quilvian-testing/
+├── plan-repair/
+│   └── plan-repair-001-instalasi-saat-antigravity-terbuka.md
 ├── scripts/
 │   └── verify-installation.ps1
 ├── install.ps1
@@ -61,10 +68,10 @@ Mode instalasi yang didukung `.\install.ps1`:
   skill tidak tampil ganda.
 - `-Mode PluginSymlink`: membuat Junction dari `~/.gemini/config/plugins/my-skills-quilvian` ke
   folder sumber di repo ini (cocok saat sering menyunting skill/referensi).
-- `-Mode Global`: menyalin 5 skill ke `~/.gemini/config/skills/` (seperti pola
+- `-Mode Global`: menyalin 6 skill ke `~/.gemini/config/skills/` (seperti pola
   `QuilvianEngineeringSkills`).
-- `-Mode Symlink`: membuat Junction untuk masing-masing 5 skill di `~/.gemini/config/skills/`.
-- `-Mode Workspace -TargetDir "<path>"`: menyalin 5 skill ke `<TargetDir>\.agents\skills\`.
+- `-Mode Symlink`: membuat Junction untuk masing-masing 6 skill di `~/.gemini/config/skills/`.
+- `-Mode Workspace -TargetDir "<path>"`: menyalin 6 skill ke `<TargetDir>\.agents\skills\`.
 
 ## Adaptasi dari Edisi Claude
 
@@ -90,3 +97,12 @@ Mode instalasi yang didukung `.\install.ps1`:
 
 Skrip uji browser tetap disalin ke `QuilvianSystemFrontendDev/test-with-agy/scripts/` sebelum
 dipakai karena butuh `node_modules` proyek dan bukti uji Quilvian disimpan hanya di `test-with-agy/`.
+
+## Pemeliharaan
+
+- Isi skill harus sama dengan edisi Claude (`../Claude/skills/`); yang boleh berbeda hanya penyesuaian
+  alat pada tabel "Adaptasi dari Edisi Claude". Setiap perubahan: samakan kedua edisi, naikkan `version`
+  di kedua `plugin.json`, lalu jalankan ulang `install.ps1` (aman walau Antigravity terbuka).
+- `suggestedPrompts` paling banyak 3 butir — lebih dari itu membuat `agy plugin validate --strict` gagal.
+- Deskripsi skill satu baris (edisi Claude) tidak boleh memuat titik dua diikuti spasi (`: `) karena
+  frontmatter YAML menjadi tidak valid; di edisi ini deskripsi ditulis terlipat (`>-`).

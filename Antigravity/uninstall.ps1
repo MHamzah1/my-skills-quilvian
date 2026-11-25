@@ -3,7 +3,7 @@
     Uninstall My Skills Quilvian dari Google Antigravity.
 
 .DESCRIPTION
-    Menghapus plugin dan/atau 5 folder skill My Skills Quilvian dari ~/.gemini/config/
+    Menghapus plugin dan/atau 6 folder skill My Skills Quilvian dari ~/.gemini/config/
     atau workspace target, tanpa menyentuh skill milik QuilvianEngineeringSkills
     maupun folder rules/ dan AGENTS.md.
 

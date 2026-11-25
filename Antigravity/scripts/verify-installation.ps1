@@ -62,7 +62,8 @@ if ($Mode -eq 'Workspace') {
     $TargetSkillsDir = $GlobalLooseSkillsDir
 } else {
     $HasPlugin = Test-Path -LiteralPath (Join-Path $GlobalPluginDir "plugin.json")
-    $HasLoose = ($ExpectedSkills | Where-Object { Test-Path -LiteralPath (Join-Path $GlobalLooseSkillsDir $_) }).Count -gt 0
+    # @() wajib: tanpa salinan lepas hasilnya $null, dan .Count pada $null gagal di StrictMode PS 5.1.
+    $HasLoose = @($ExpectedSkills | Where-Object { Test-Path -LiteralPath (Join-Path $GlobalLooseSkillsDir $_) }).Count -gt 0
 
     if ($HasPlugin -and $HasLoose) {
         Write-Warning "TERDETEKSI DUPLIKASI: Terpasang di plugins/$PluginName DAN skills/ sekaligus!"

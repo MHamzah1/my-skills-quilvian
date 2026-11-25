@@ -13,7 +13,7 @@ sebuah bagian sengaja kosong). Contoh lengkap yang sudah dipakai:
 | Modul | <Modul — sub-modul> |
 | Repository terdampak | <QuilvianSystemFrontendDev / NewQuilvianSystemBackend; sebut bila backend tidak diubah> |
 | Status | Rencana — keputusan bagian 4 berisi rekomendasi dan menunggu persetujuan |
-| Alur kerja | Analisis → Planning → Implementasi → Testing |
+| Alur kerja | Analisis → Planning → Implementasi → Testing (bila ada masalah: Plan & Repair → Implementasi → uji ulang) |
 
 ---
 
@@ -123,5 +123,6 @@ Base URL: `api/v1/...`
 ## 10. Hasil implementasi (<tanggal>)
 
 <Diisi skill quilvian-testing: penyimpangan dari rencana (tabel Hal | Rencana | Yang dikerjakan |
-Alasan) dan hasil pengujian (tabel Pemeriksaan | Hasil) dengan angka nyata.>
+Alasan) dan hasil pengujian (tabel Pemeriksaan | Hasil) dengan angka nyata. Bila testing menemukan
+masalah: tabel No | Masalah | Dokumen plan-repair | Hasil uji ulang.>
 ````

@@ -1,21 +1,22 @@
 ---
 name: quilvian-implementasi
 description: >-
-  Mengimplementasikan rencana Quilvian (sistem rumah sakit) yang sudah disetujui
-  di QuilvianSystemFrontendDev (Next.js/JSX) dan, bila perlu,
-  NewQuilvianSystemBackend (.NET) — memakai base component, hook data, service,
-  dan pola ruang kerja yang sudah ada, menyalin aturan validasi backend ke form,
-  serta menghindari jebakan yang sudah diketahui (CRLF, lebar ConfirmModal, sel
-  tabel dua baris, Suspense useSearchParams, dan lainnya). Gunakan ketika
-  planning sudah disetujui ("lanjut", "kerjakan", "setujui") atau pengguna
-  meminta perubahan kode Quilvian yang jelas. Tidak melakukan commit, migration,
-  atau penulisan database.
+  Mengimplementasikan rencana Quilvian (sistem rumah sakit) yang sudah
+  disetujui di QuilvianSystemFrontendDev (Next.js/JSX) dan, bila perlu,
+  NewQuilvianSystemBackend (.NET) — memakai base component, hook data,
+  service, dan pola ruang kerja yang sudah ada, menyalin aturan validasi
+  backend ke form, serta menghindari jebakan yang sudah diketahui (CRLF, lebar
+  ConfirmModal, sel tabel dua baris, Suspense useSearchParams, dan lainnya).
+  Gunakan ketika planning sudah disetujui ("lanjut", "kerjakan", "setujui"),
+  ketika dokumen Plan & Repair sudah ditulis, atau pengguna meminta perubahan
+  kode Quilvian yang jelas. Tidak melakukan commit, migration, atau penulisan
+  database.
 ---
 
 # Implementasi Quilvian
 
-Kerjakan rencana dengan pola yang sudah ada di repo, bukan pola baru. Dua referensi wajib dibaca
-sebelum menulis kode UI:
+Kerjakan rencana — `PLANNING_*.md` yang disetujui atau dokumen `plan-repair-NNN-*.md` — dengan pola
+yang sudah ada di repo, bukan pola baru. Dua referensi wajib dibaca sebelum menulis kode UI:
 
 - [references/pola-frontend.md](references/pola-frontend.md) — potongan kode baku (data, aksi, form,
   tabel, modal, ruang kerja, menu, redirect).
@@ -44,6 +45,14 @@ sebelum menulis kode UI:
    (`dotnet build -o <scratch>`) karena `bin` terkunci oleh backend yang sedang berjalan; jangan
    membuat atau menjalankan migration tanpa izin eksplisit.
 6. **Selesai menulis** → lanjut ke skill `quilvian-testing`. Jangan menyatakan selesai sebelum diuji.
+
+## Saat mengerjakan Plan & Repair
+
+- Ubah hanya yang tertulis di dokumen plan-repair; perbaikan menyasar akar penyebab, bukan gejala.
+- Perbarui kolom Status di register (`⏳` → `✅`) setiap satu perbaikan selesai.
+- Menemukan masalah baru yang terkait → tambahkan sebagai baris M berikutnya di dokumen yang sama
+  sebelum mengerjakannya.
+- Selesai → uji ulang dengan skill `quilvian-testing`.
 
 ## Batasan
 

@@ -1,21 +1,34 @@
 ---
 name: quilvian-alur-kerja
-description: Alur kerja cepat Quilvian (sistem rumah sakit, repo QuilvianSystemFrontendDev + NewQuilvianSystemBackend) empat fase berurutan — Analisis → Planning (.md) → Implementasi → Testing — untuk fitur baru, perbaikan layar, atau penataan ulang menu/modul. Gunakan ketika pengguna meminta pekerjaan Quilvian "dikerjakan sampai tuntas", menyebut alur Analisis-Planning-Implementasi-Testing, atau menyerahkan screenshot/keluhan lalu meminta dianalisis dan diperbaiki. Bukan rantai quilvian-engineering-skills; tidak membuat blueprint, roadmap, atau laporan task.
+description: Alur kerja cepat Quilvian (sistem rumah sakit, repo QuilvianSystemFrontendDev + NewQuilvianSystemBackend) empat fase berurutan — Analisis → Planning (.md) → Implementasi → Testing — ditambah lingkaran perbaikan bila testing menemukan masalah — Testing → Masalah → Plan & Repair (.md) → Implementasi → uji ulang. Untuk fitur baru, perbaikan layar, atau penataan ulang menu/modul. Gunakan ketika pengguna meminta pekerjaan Quilvian "dikerjakan sampai tuntas", menyebut alur Analisis-Planning-Implementasi-Testing atau Plan & Repair, atau menyerahkan screenshot/keluhan lalu meminta dianalisis dan diperbaiki. Bukan rantai quilvian-engineering-skills; tidak membuat blueprint, roadmap, atau laporan task.
 ---
 
 # Alur Kerja Quilvian
 
-Satu alur, empat fase, satu titik persetujuan. Setiap fase punya skill sendiri yang bisa dipakai
-terpisah; skill ini hanya mengurutkannya.
+Satu alur empat fase, satu lingkaran perbaikan, satu titik persetujuan. Setiap fase punya skill
+sendiri yang bisa dipakai terpisah; skill ini hanya mengurutkannya.
 
 ```text
 1. Analisis        → skill quilvian-analisis
 2. Planning (.md)  → skill quilvian-planning       ← titik persetujuan pengguna
 3. Implementasi    → skill quilvian-implementasi
-4. Testing         → skill quilvian-testing        → perbaiki → uji ulang → laporan akhir
+4. Testing         → skill quilvian-testing
+     ├─ lulus        → laporan akhir
+     └─ ada masalah  → 5. Plan & Repair (.md)  → skill quilvian-plan-repair
+                          → Implementasi → Testing ulang   (paling banyak 2 putaran)
 ```
 
 Muat skill fase dengan tool Skill ketika fase itu dimulai, lalu ikuti isinya.
+
+## Kapan masuk lingkaran perbaikan
+
+- **Masalah** = perilaku aplikasi yang salah saat diuji: galat/5xx, payload tidak cocok DTO, validasi
+  beda dengan backend, menu/tab yang mestinya tersembunyi malah tampil, tampilan rusak, regresi unit
+  test yang tidak disengaja. Termasuk masalah yang dilaporkan pengguna dari uji mereka sendiri.
+- **Bukan masalah:** skrip uji yang salah, atau error lint/build pada kode yang baru ditulis — keduanya
+  diperbaiki langsung tanpa dokumen.
+- Bug pada layar yang sudah berjalan langsung masuk Plan & Repair (analisis singkat di dalamnya), tanpa
+  planning baru. Fitur baru atau ubah desain tetap lewat Planning.
 
 ## Prinsip yang berlaku di semua fase
 
@@ -36,6 +49,9 @@ Muat skill fase dengan tool Skill ketika fase itu dimulai, lalu ikuti isinya.
 - Sesudah planning ditulis, minta lampu hijau singkat ("balas *lanjut* untuk mulai").
 - Bila pengguna sudah berkata "kerjakan sampai tuntas" / "lanjutkan" untuk lingkup yang sama, jangan
   bertanya lagi — langsung implementasi lalu testing.
+- Perbaikan dari lingkaran Plan & Repair yang masih di dalam lingkup yang disetujui dikerjakan tanpa
+  bertanya lagi. Tanya dulu bila perbaikan mengubah keputusan planning, butuh endpoint/DTO backend
+  baru, migration, atau penulisan database.
 - Temuan baru yang mengubah lingkup (misalnya layar lama ternyata rusak) boleh dikerjakan bila kecil
   dan jelas perlu untuk mencapai tujuan; catat sebagai "penyimpangan dari rencana".
 
@@ -45,7 +61,10 @@ Muat skill fase dengan tool Skill ketika fase itu dimulai, lalu ikuti isinya.
 2. **Yang sekarang ada** — daftar singkat fitur/layar.
 3. **Di luar rencana** — penyimpangan beserta alasannya.
 4. **Hasil testing** — tabel pemeriksaan → hasil (angka nyata).
-5. **Yang perlu Anda lakukan** — misalnya izin di Akses Role, commit, menutup jendela Chrome uji.
-6. Sisa pekerjaan yang belum dikerjakan (bila ada), satu baris.
+5. **Masalah & perbaikan** — tabel `Masalah | Penyebab | Perbaikan | Hasil uji ulang` plus tautan
+   dokumen plan-repair. Lewati bila testing tidak menemukan masalah.
+6. **Yang perlu Anda lakukan** — misalnya izin di Akses Role, commit, menutup jendela Chrome uji.
+7. Sisa pekerjaan yang belum dikerjakan (bila ada), satu baris.
 
-Perbarui juga bagian "Hasil implementasi" pada dokumen planning (lihat skill quilvian-testing).
+Perbarui juga bagian "Hasil implementasi" pada dokumen planning (lihat skill quilvian-testing) dan
+bagian "Uji ulang" pada dokumen plan-repair bila ada.

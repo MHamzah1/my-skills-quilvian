@@ -6,7 +6,7 @@ Workspace: `C:\Users\Admin\Documents\Quilvian\Qulvian` (bukan repo git; tiap sub
 | --- | --- |
 | `QuilvianSystemFrontendDev/` | Next.js 16 App Router, JavaScript/JSX, Redux Toolkit, Axios, React Bootstrap. Branch pengguna biasanya `HamzahV2` |
 | `NewQuilvianSystemBackend/` | ASP.NET Core .NET 9, EF Core 9, PostgreSQL. Branch pengguna biasanya `MHamzah` |
-| `NewQuilvianSystemBackend/docs/module-blueprints/<modul>/` | Dokumen modul: keputusan, kontrak, roadmap lama, `docs/` (planning, issue, plan-repair) |
+| `NewQuilvianSystemBackend/docs/module-blueprints/<modul>/` | Dokumen modul: keputusan, kontrak, roadmap lama, `docs/` (`PLANNING_*.md`, `plan-repair/plan-repair-NNN-*.md`, issue lama) |
 | `QuilvianSystemFrontendDev/test-with-agy/` | Satu-satunya tempat skrip uji browser dan screenshot (di-gitignore) |
 | `QuilvianEngineeringSkills/` | Suite skill lama (opsional); `agents/rules/frontend/tools/check-css-usage.mjs` tetap berguna |
 | `my-skills-quilvian/Antigravity/` | Skill alur kerja cepat ini (edisi Google Antigravity) |

@@ -5,11 +5,12 @@
 | Tanggal | 24 November 2026 (diporting ke Antigravity 25 November 2026) |
 | Lokasi | `C:\Users\Admin\Documents\Quilvian\Qulvian\my-skills-quilvian\Antigravity` |
 | Sumber klon | `C:\Users\Admin\Documents\Quilvian\Qulvian\my-skills-quilvian\Claude` |
-| Alur kerja | Analisis → Planning (.md) → Implementasi → Testing |
+| Alur kerja | Analisis → Planning (.md) → Implementasi → Testing; bila ada masalah: Plan & Repair (.md) → Implementasi → uji ulang |
+| Pembaruan | 25 November 2026 — v1.1.0, skill `quilvian-plan-repair` (bagian 3) |
 
 ## 1. Latar belakang
 
-Edisi ini adalah kloning penuh dari 5 skill alur kerja cepat Quilvian pada `../Claude` yang dikemas
+Edisi ini adalah kloning penuh dari skill alur kerja cepat Quilvian pada `../Claude` yang dikemas
 dan disesuaikan untuk Google Antigravity (IDE, CLI `agy`, dan desktop app), lengkap dengan skrip
 instalasi PowerShell (`install.ps1`, `uninstall.ps1`, `scripts/verify-installation.ps1`).
 
@@ -21,3 +22,37 @@ instalasi PowerShell (`install.ps1`, `uninstall.ps1`, `scripts/verify-installati
   `Workspace`) tanpa menimpa skill, `rules/`, atau `AGENTS.md` milik `QuilvianEngineeringSkills`.
 - Menyesuaikan instruksi tool spesifik agen (`tool Skill` → baca `SKILL.md` via `read_file`,
   `tool Read` → `read_file`, perintah `grep` → `Select-String` / `git grep` PowerShell Windows).
+
+## 3. Pembaruan 25 November 2026 — lingkaran Plan & Repair (v1.1.0)
+
+Sama dengan bagian 8 planning edisi Claude (`../Claude/PLANNING_MY_SKILLS_QUILVIAN.md`).
+
+| No | Keputusan | Isi |
+| ---: | --- | --- |
+| 1 | Skill baru | `quilvian-plan-repair` (+ `references/template-plan-repair.md`); kini 6 skill di kedua edisi |
+| 2 | Satu dokumen | Masalah, penyebab, perbaikan, dan uji ulang dalam satu berkas — tanpa dokumen issue terpisah |
+| 3 | Lokasi & nomor | `NewQuilvianSystemBackend/docs/module-blueprints/<modul>/docs/plan-repair/plan-repair-NNN-<topik>.md`, melanjutkan nomor yang sudah ada di folder itu; pekerjaan di luar modul rumah sakit disimpan di folder kerjanya |
+| 4 | Yang disebut masalah | Perilaku aplikasi salah saat diuji (galat/5xx, payload ≠ DTO, validasi beda dengan backend, izin bocor, tampilan rusak, regresi unit test tak disengaja) dan laporan pengguna. Bukan masalah: skrip uji yang salah, error lint/build pada kode yang baru ditulis — diperbaiki langsung |
+| 5 | Persetujuan | Perbaikan di dalam lingkup yang disetujui langsung dikerjakan; tanya dulu bila mengubah keputusan planning, butuh endpoint/DTO baru, migration, atau penulisan database |
+| 6 | Batas putaran | Paling banyak 2 putaran untuk masalah yang sama, lalu berhenti dan lapor |
+| 7 | Skill lain yang disesuaikan | `quilvian-alur-kerja` (diagram, "Kapan masuk lingkaran perbaikan", laporan akhir bagian "Masalah & perbaikan"), `quilvian-testing` (langkah 9, "Uji ulang sesudah Plan & Repair"), `quilvian-implementasi` ("Saat mengerjakan Plan & Repair"), `quilvian-planning` (batas planning vs plan-repair), `quilvian-analisis` (langkah berikutnya "perbaiki"), templat planning, peta kode |
+| 8 | Sinkron antaredisi | Isi skill identik; hanya penyesuaian alat Antigravity (deskripsi YAML terlipat, `read_file`, nama skill bertanda kutip balik). `references/jebakan.md` disamakan dua arah (4 baris dari Claude, 1 baris dari Antigravity) |
+| 9 | Versi | `plugin.json` kedua edisi 1.0.0 → 1.1.0 |
+| 10 | Installer | `install.ps1` kini menyamakan isi folder dengan `robocopy /MIR` (aman saat Antigravity terbuka); `verify-installation.ps1` tidak lagi crash di mode Auto — lihat [plan-repair-001](plan-repair/plan-repair-001-instalasi-saat-antigravity-terbuka.md) |
+
+### 3.1 Hasil pengujian
+
+| Pemeriksaan | Hasil |
+| --- | --- |
+| Frontmatter (parser js-yaml) | 12/12 `SKILL.md` valid; `name` = nama folder; deskripsi 488–729 karakter; deskripsi kedua edisi identik; semua tautan `references/`/`scripts/` ada |
+| JSON | `plugin.json` (Claude & Antigravity) dan `marketplace.json` valid, versi 1.1.0 |
+| Claude Code | Plugin sebelumnya **gagal dimuat** (`cache-miss`) karena marketplace masih menunjuk ke folder induk sesudah dipindah ke `Claude/`. Marketplace didaftarkan ulang ke `my-skills-quilvian/Claude` lalu plugin dipasang ulang (scope user): `claude plugin details` → 6 skill, v1.1.0, enabled |
+| Antigravity | `install.ps1 -Mode Plugin` dan `verify-installation.ps1` → 6/6 READY, `agy plugin validate --strict` bersih, salinan terpasang identik dengan sumber |
+
+Masalah yang ditemukan saat testing dan diperbaiki lewat lingkaran baru ini sendiri:
+[Antigravity/plan-repair/plan-repair-001-instalasi-saat-antigravity-terbuka.md](plan-repair/plan-repair-001-instalasi-saat-antigravity-terbuka.md)
+(instalasi setengah jadi saat Antigravity terbuka; skrip verifikasi crash di PowerShell 5.1).
+
+Diperbaiki langsung karena kesalahan di teks yang baru ditulis: deskripsi YAML satu baris memuat
+`masalah: Testing` (titik dua + spasi membuat frontmatter tidak valid) dan `suggestedPrompts`
+Antigravity sempat 4 butir (batas 3 menurut `agy plugin validate --strict`).

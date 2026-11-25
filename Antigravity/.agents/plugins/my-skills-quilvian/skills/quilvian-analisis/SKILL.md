@@ -55,7 +55,9 @@ belum hafal struktur repo.
    "kurang ideal".
 4. **Contoh di rumah sakit** — satu skenario nyata, "hari ini" vs "sesudah diperbaiki".
 5. **Rekomendasi** — bernomor, paling sederhana dulu.
-6. **Langkah berikutnya** — satu kalimat (misalnya "balas *buatkan planning*").
+6. **Langkah berikutnya** — satu kalimat: "balas *buatkan planning*" untuk fitur baru/ubah desain,
+   atau "balas *perbaiki*" bila temuannya bug pada layar yang sudah berjalan (lanjut ke skill
+   `quilvian-plan-repair`).
 
 Tautan berkas memakai format markdown yang dapat diklik (`file:///...` atau relatif terhadap root
 workspace), misalnya
