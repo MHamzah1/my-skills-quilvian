@@ -1,0 +1,12 @@
+{
+  "name": "my-skills-quilvian",
+  "displayName": "My Skills Quilvian",
+  "version": "1.0.0",
+  "description": "Alur kerja cepat Quilvian: Analisis -> Planning (.md) -> Implementasi -> Testing, dengan pola kode, jebakan, dan skrip uji browser yang sudah terbukti.",
+  "author": "Quilvian",
+  "suggestedPrompts": [
+    "Analisis keluhan atau layar Quilvian berikut sampai ke controller dan DTO backend",
+    "Buatkan planning implementasi dalam dokumen .md untuk perbaikan modul ini",
+    "Implementasikan planning yang disetujui lalu uji di browser headed"
+  ]
+}
