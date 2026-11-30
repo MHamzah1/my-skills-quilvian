@@ -52,6 +52,18 @@ export async function connect(topic) {
   const context = browser.contexts()[0];
   const page = context.pages().find((p) => p.url().startsWith(BASE)) || context.pages()[0] || (await context.newPage());
   await page.bringToFront();
+  // PENGAMAN: setiap POST/PUT/PATCH/DELETE ke API yang tidak ditangani tiruan halaman DIBLOKIR (418) di tingkat
+  // context, supaya uji tidak pernah menulis DB walau kasus pemasang tiruan dilewati (ONLY). Rute context tidak
+  // terhapus oleh page.unrouteAll(); tiruan halaman memakai route.fallback() sehingga jatuh ke sini. /auth/* lolos.
+  const blockedWrites = [];
+  await context.unrouteAll({ behavior: "ignoreErrors" });
+  await context.route(/\/api\/v1\//, async (route) => {
+    const req = route.request();
+    const method = req.method();
+    if (method === "GET" || method === "OPTIONS" || method === "HEAD" || /\/auth\//.test(req.url())) return route.fallback();
+    blockedWrites.push(`${method} ${req.url().replace(/^https?:\/\/[^/]+/, "")}`);
+    return route.fulfill({ status: 418, contentType: "application/json", body: JSON.stringify({ success: false, statusCode: 418, message: "DIBLOKIR oleh uji (tidak menulis DB)", data: null }) });
+  });
   const net = [];
   const errors = [];
   page.on("response", (res) => {
@@ -114,7 +126,7 @@ export async function connect(topic) {
     console.log(`\nSELESAI: ${results.length} kasus, ${results.length - fails} PASS, ${fails} FAIL`);
   };
 
-  return { browser, context, page, dir, net, errors, waitIdle, shot, mainText, check, results, save };
+  return { browser, context, page, dir, net, errors, waitIdle, shot, mainText, check, results, save, blockedWrites };
 }
 
 export async function logout(ctx) {
@@ -154,7 +166,7 @@ export async function login(ctx, accountKey) {
 export async function mockJson(page, regex, method, responder, captured = []) {
   await page.route(regex, async (route) => {
     const req = route.request();
-    if (req.method() !== method) return route.continue();
+    if (req.method() !== method) return route.fallback();
     if (method !== "GET") captured.push({ url: req.url().replace(/^https?:\/\/[^/]+/, ""), body: req.postDataJSON() });
     return route.fulfill({
       status: 200,

@@ -56,3 +56,8 @@ Masalah yang ditemukan saat testing dan diperbaiki lewat lingkaran baru ini send
 Diperbaiki langsung karena kesalahan di teks yang baru ditulis: deskripsi YAML satu baris memuat
 `masalah: Testing` (titik dua + spasi membuat frontmatter tidak valid) dan `suggestedPrompts`
 Antigravity sempat 4 butir (batas 3 menurut `agy plugin validate --strict`).
+
+## 4. Pembaruan 30 November 2026 — jebakan dari uji Perencanaan Strategis SDM (v1.1.1)
+
+Isi sama dengan edisi Claude bagian 9: `scripts/cdp-lib.mjs` (pengaman tulis `context.route` + `route.fallback()`)
+dan 7 baris baru `references/jebakan.md` disalin identik dari edisi Claude; `plugin.json` 1.1.0 → 1.1.1.

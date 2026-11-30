@@ -126,3 +126,13 @@ Masalah yang ditemukan saat testing dan diperbaiki lewat lingkaran baru ini send
 Diperbaiki langsung karena kesalahan di teks yang baru ditulis: deskripsi YAML satu baris memuat
 `masalah: Testing` (titik dua + spasi membuat frontmatter tidak valid) dan `suggestedPrompts`
 Antigravity sempat 4 butir (batas 3 menurut `agy plugin validate --strict`).
+
+## 9. Pembaruan 30 November 2026 — jebakan dari uji Perencanaan Strategis SDM (v1.1.1)
+
+Sumber: testing menu Perencanaan Strategis SDM dan PLAN-REPAIR-011 (`NewQuilvianSystemBackend/docs/module-blueprints/human-resource/docs/plan-repair/plan-repair-011-perencanaan-strategis-sdm-siap-klien.md`).
+
+| No | Berkas | Isi |
+| ---: | --- | --- |
+| 1 | `quilvian-testing/scripts/cdp-lib.mjs` | Pengaman tulis: `connect()` memblokir (418) setiap POST/PUT/PATCH/DELETE ke `/api/v1/` yang tidak ditangani tiruan, lewat `context.route` yang tidak terhapus `page.unrouteAll()`; `mockJson` memakai `route.fallback()` (dulu `route.continue()` mengirim method lain langsung ke backend). Penyebab: menjalankan satu kasus dengan `ONLY` melewati kasus yang memasang tiruan POST, sehingga satu pengajuan uji tembus ke DB dev |
+| 2 | `quilvian-implementasi/references/jebakan.md` | 7 baris baru: normalizer angka bulat `BaseInputField` (0,5 → 5), 409 data ganda tertimpa kalimat konkurensi, toast hilang sesudah `router.replace` ke rute ber-`key`, `selectedOption` di dialog Ubah, `ONLY` melewati tiruan, build di repo saat standalone sesi lain berjalan, build Turbopack di salinan dengan junction `node_modules` |
+| 3 | Versi | `plugin.json` kedua edisi 1.1.0 → 1.1.1 |
