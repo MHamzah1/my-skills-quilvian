@@ -61,3 +61,9 @@ Antigravity sempat 4 butir (batas 3 menurut `agy plugin validate --strict`).
 
 Isi sama dengan edisi Claude bagian 9: `scripts/cdp-lib.mjs` (pengaman tulis `context.route` + `route.fallback()`)
 dan 7 baris baru `references/jebakan.md` disalin identik dari edisi Claude; `plugin.json` 1.1.0 → 1.1.1.
+
+## 1.1.2 — 8 Desember 2026
+
+Jebakan baru di `quilvian-implementasi/references/jebakan.md` dari uji ulang panel Layanan Saya (PLAN-REPAIR-025):
+loader `useHrRemoteData` tanpa `select`, state awal dari izin di `useState`, `SummaryGrid` mengabaikan `description`,
+batas waktu screenshot skrip CDP, dan akar diag ponsel `.region-page-shell`. Teks kedua edisi identik.

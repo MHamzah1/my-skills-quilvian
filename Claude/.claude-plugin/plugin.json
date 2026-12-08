@@ -1,7 +1,7 @@
 {
   "name": "my-skills-quilvian",
   "description": "Alur kerja cepat Quilvian: Analisis → Planning (.md) → Implementasi → Testing, plus lingkaran Plan & Repair (.md) bila testing menemukan masalah, dengan pola kode, jebakan, dan skrip uji browser yang sudah terbukti.",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "keywords": [
     "quilvian",
     "hospital",

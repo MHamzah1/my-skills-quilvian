@@ -136,3 +136,9 @@ Sumber: testing menu Perencanaan Strategis SDM dan PLAN-REPAIR-011 (`NewQuilvian
 | 1 | `quilvian-testing/scripts/cdp-lib.mjs` | Pengaman tulis: `connect()` memblokir (418) setiap POST/PUT/PATCH/DELETE ke `/api/v1/` yang tidak ditangani tiruan, lewat `context.route` yang tidak terhapus `page.unrouteAll()`; `mockJson` memakai `route.fallback()` (dulu `route.continue()` mengirim method lain langsung ke backend). Penyebab: menjalankan satu kasus dengan `ONLY` melewati kasus yang memasang tiruan POST, sehingga satu pengajuan uji tembus ke DB dev |
 | 2 | `quilvian-implementasi/references/jebakan.md` | 7 baris baru: normalizer angka bulat `BaseInputField` (0,5 → 5), 409 data ganda tertimpa kalimat konkurensi, toast hilang sesudah `router.replace` ke rute ber-`key`, `selectedOption` di dialog Ubah, `ONLY` melewati tiruan, build di repo saat standalone sesi lain berjalan, build Turbopack di salinan dengan junction `node_modules` |
 | 3 | Versi | `plugin.json` kedua edisi 1.1.0 → 1.1.1 |
+
+## 1.1.2 — 8 Desember 2026
+
+Jebakan baru di `quilvian-implementasi/references/jebakan.md` dari uji ulang panel Layanan Saya (PLAN-REPAIR-025):
+loader `useHrRemoteData` tanpa `select`, state awal dari izin di `useState`, `SummaryGrid` mengabaikan `description`,
+batas waktu screenshot skrip CDP, dan akar diag ponsel `.region-page-shell`. Teks kedua edisi identik.
