@@ -146,3 +146,7 @@ batas waktu screenshot skrip CDP, dan akar diag ponsel `.region-page-shell`. Tek
 ## 1.1.3 — 10 Desember 2026
 
 Jebakan baru di `quilvian-implementasi/references/jebakan.md` dari uji Kesiapan Data Pegawai (PLAN-REPAIR-029): tautan data pegawai wajib memakai token rute privat, rute `/workforce/{key}/create` adalah editor lama, dan uji tautan harus memeriksa alamat akhir sesudah halaman stabil. Teks kedua edisi identik.
+
+## 1.1.4 — 10 Desember 2026
+
+Akun uji UAT pkb dihapus dari DB dev. `quilvian-testing`: daftar akun uji diganti akun Bagian SDM (`sdm-1125-data.json`) dan kepala unit (`kdp-1210-atasan-data.json`); `cdp-lib.mjs` `account()` membaca kedua berkas itu. Baris jebakan akun pkb diperbarui. Teks kedua edisi identik.

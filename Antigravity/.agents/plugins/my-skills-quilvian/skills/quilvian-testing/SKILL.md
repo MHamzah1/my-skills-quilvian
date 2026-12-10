@@ -52,10 +52,13 @@ adalah **masalah** → lingkaran Plan & Repair (langkah 9 uji browser).
    - `superadmin` — semua izin, **tanpa** data pegawai (layanan mandiri menampilkan "belum terhubung").
    - `hrB_penyetuju` — punya data pegawai **dan** semua izin; akun utama untuk alur pegawai.
    - `bukanAtasan_nonAdmin` — pegawai biasa (bukan atasan, bukan admin); izinnya sempit (tanpa
-     `MyLeaveRequest`), cocok menguji menu/tab yang harus tersembunyi. Akun pkb `bawahan` tidak bisa
-     login sejak 24 Nov 2026.
-   - `atasan`, `asesor`, `relations`, `recruiter`, `manajer` (UAT pkb) — punya data pegawai tetapi
-     izin terbatas; dipakai menguji tab/menu yang harus tersembunyi.
+     `MyLeaveRequest`), cocok menguji menu/tab yang harus tersembunyi.
+   - `hartini` (Kepala Bagian SDM, penyetuju), `yudha` (Staf Adm. Kepegawaian), `endang` (Kepala
+     Ruangan), `novi` (perawat biasa) dari `sdm-1125-data.json`; kepala unit `kepalaFarmasi`,
+     `kepalaPendaftaran`, `kepalaPenunjang`, `kepalaRekamMedis`, `kepalaTi` dari
+     `kdp-1210-atasan-data.json` — punya data pegawai, atasan langsung, dan izin penyetuju; dipakai
+     menguji alur persetujuan dan menu yang harus tersembunyi. Akun UAT pkb (`atasan`, `asesor`,
+     `relations`, `recruiter`, `manajer`, `bawahan`) sudah dihapus dari DB dev 10 Des 2026.
 5. **Jangan menulis database.** Cegat setiap POST/PUT/DELETE dengan `mockJson(page, regex, "POST",
    responder, captured)` lalu periksa payload yang tertangkap terhadap DTO backend. Data yang belum ada
    di DB (cuti disetujui, panggilan kembali, dsb.) disuntik lewat GET tiruan dengan regex yang

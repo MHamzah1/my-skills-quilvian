@@ -10,7 +10,7 @@
 // Lingkungan: AGY_BASE (bawaan http://localhost:3000), AGY_CDP_PORT (bawaan 9340),
 // AGY_PREFIX (bawaan = nama berkas lib tanpa "-lib.mjs"), AGY_SLOWMO (bawaan 150 ms).
 // Sandi akun TIDAK ditulis di sini; dibaca saat runtime dari berkas data uji lokal.
-import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
@@ -28,21 +28,20 @@ const readJson = (file) => JSON.parse(readFileSync(join(HERE, file), "utf8"));
  * Akun uji:
  * - "superadmin" (semua izin, tanpa data pegawai) dan kunci lain di wfc-1103-data.json
  *   (mis. "hrB_penyetuju" = punya data pegawai + semua izin).
- * - Kunci UAT pkb ("atasan", "asesor", ...) dari pkb-1123-data.json; sandinya hanya ada di definisi
- *   ACCOUNTS pkb-1123-01-accounts.mjs, dibaca sebagai teks (berkas itu TIDAK diimpor karena
- *   menjalankan pembuatan akun saat dimuat).
+ * - Akun Bagian SDM ("hartini", "yudha", "endang", "novi") dari sdm-1125-data.json dan kepala unit
+ *   ("kepalaFarmasi", "kepalaPendaftaran", "kepalaPenunjang", "kepalaRekamMedis", "kepalaTi") dari
+ *   kdp-1210-atasan-data.json. Akun UAT pkb sudah dihapus dari DB dev (10 Des 2026).
  */
 export const account = (key) => {
   const wfc = readJson("wfc-1103-data.json").accounts;
   if (key === "superadmin") return wfc.hrA_pembuat;
   if (wfc[key]) return wfc[key];
-  const pkb = readJson("pkb-1123-data.json").accounts[key];
-  if (!pkb) throw new Error(`Akun uji '${key}' tidak ditemukan`);
-  const source = readFileSync(join(HERE, "pkb-1123-01-accounts.mjs"), "utf8");
-  const block = source.split(/\n\s*\{\s*\n/).find((part) => part.includes(`email: "${pkb.email}"`)) || "";
-  const password = (block.match(/password:\s*"([^"]+)"/) || [])[1];
-  if (!password) throw new Error(`Sandi akun uji '${key}' tidak ditemukan`);
-  return { ...pkb, password };
+  for (const file of ["sdm-1125-data.json", "kdp-1210-atasan-data.json"]) {
+    if (!existsSync(join(HERE, file))) continue;
+    const rec = readJson(file).accounts?.[key];
+    if (rec?.email && rec?.password) return { email: rec.email, password: rec.password, fullName: rec.fullName };
+  }
+  throw new Error(`Akun uji '${key}' tidak ditemukan`);
 };
 
 export async function connect(topic) {
