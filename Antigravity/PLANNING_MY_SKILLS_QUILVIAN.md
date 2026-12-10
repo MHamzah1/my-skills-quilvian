@@ -67,3 +67,7 @@ dan 7 baris baru `references/jebakan.md` disalin identik dari edisi Claude; `plu
 Jebakan baru di `quilvian-implementasi/references/jebakan.md` dari uji ulang panel Layanan Saya (PLAN-REPAIR-025):
 loader `useHrRemoteData` tanpa `select`, state awal dari izin di `useState`, `SummaryGrid` mengabaikan `description`,
 batas waktu screenshot skrip CDP, dan akar diag ponsel `.region-page-shell`. Teks kedua edisi identik.
+
+## 1.1.3 — 10 Desember 2026
+
+Jebakan baru di `quilvian-implementasi/references/jebakan.md` dari uji Kesiapan Data Pegawai (PLAN-REPAIR-029): tautan data pegawai wajib memakai token rute privat, rute `/workforce/{key}/create` adalah editor lama, dan uji tautan harus memeriksa alamat akhir sesudah halaman stabil. Teks kedua edisi identik.
