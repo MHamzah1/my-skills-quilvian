@@ -8,7 +8,7 @@
     {
       "name": "my-skills-quilvian",
       "source": "./",
-      "description": "Analisis → Planning (.md) → Implementasi → Testing, plus Plan & Repair (.md) bila testing menemukan masalah, untuk modul Quilvian."
+      "description": "Analisis → Planning (.md) → Implementasi → Testing, plus Plan & Repair (.md) bila testing menemukan masalah dan finishing halaman menu dengan register status, untuk modul Quilvian."
     }
   ]
 }

@@ -13,7 +13,7 @@ Hasil kloning dan adaptasi penuh dari `my-skills-quilvian/Claude` agar kompatibe
 Google Antigravity (IDE, CLI `agy`, dan desktop app) serta dapat dipasang langsung lewat
 PowerShell tanpa mengganggu suite `QuilvianEngineeringSkills`.
 
-## Isi (6 Skill)
+## Isi (7 Skill)
 
 | Skill | Pakai ketika | Contoh permintaan |
 | --- | --- | --- |
@@ -23,6 +23,7 @@ PowerShell tanpa mengganggu suite `QuilvianEngineeringSkills`.
 | `quilvian-implementasi` | Planning sudah disetujui | "oke lanjut", "kerjakan" |
 | `quilvian-testing` | Menguji hasil kerja | "tolong diuji", "cek di browser" |
 | `quilvian-plan-repair` | Testing menemukan masalah, atau ada bug di layar yang sudah berjalan | "uji gagal, tolong perbaiki", "ada error di layar ini, perbaiki" |
+| `quilvian-finishing` | Merapikan halaman menu satu per satu (tabel mengikuti Unit Layanan, detail mengikuti Detail Departemen) dan melihat status yang sudah selesai | "finishing halaman Lowongan", "lanjut halaman berikutnya", "halaman mana yang belum?" |
 
 ## Susunan Folder
 
@@ -36,6 +37,7 @@ my-skills-quilvian/Antigravity/
 │           └── skills/
 │               ├── quilvian-alur-kerja/
 │               ├── quilvian-analisis/
+│               ├── quilvian-finishing/
 │               ├── quilvian-implementasi/
 │               ├── quilvian-plan-repair/
 │               ├── quilvian-planning/
@@ -68,10 +70,10 @@ Mode instalasi yang didukung `.\install.ps1`:
   skill tidak tampil ganda.
 - `-Mode PluginSymlink`: membuat Junction dari `~/.gemini/config/plugins/my-skills-quilvian` ke
   folder sumber di repo ini (cocok saat sering menyunting skill/referensi).
-- `-Mode Global`: menyalin 6 skill ke `~/.gemini/config/skills/` (seperti pola
+- `-Mode Global`: menyalin 7 skill ke `~/.gemini/config/skills/` (seperti pola
   `QuilvianEngineeringSkills`).
-- `-Mode Symlink`: membuat Junction untuk masing-masing 6 skill di `~/.gemini/config/skills/`.
-- `-Mode Workspace -TargetDir "<path>"`: menyalin 6 skill ke `<TargetDir>\.agents\skills\`.
+- `-Mode Symlink`: membuat Junction untuk masing-masing 7 skill di `~/.gemini/config/skills/`.
+- `-Mode Workspace -TargetDir "<path>"`: menyalin 7 skill ke `<TargetDir>\.agents\skills\`.
 
 ## Adaptasi dari Edisi Claude
 
@@ -89,6 +91,7 @@ Mode instalasi yang didukung `.\install.ps1`:
 
 | Skrip | Letak | Fungsi |
 | --- | --- | --- |
+| `status-finishing.mjs` | `.agents/plugins/my-skills-quilvian/skills/quilvian-finishing/scripts/` | Memeriksa halaman terhadap contoh dan mencatat statusnya di `STATUS_FINISHING_HALAMAN.md` |
 | `cek-rute.ps1` | `.agents/plugins/my-skills-quilvian/skills/quilvian-analisis/scripts/` | Memeriksa apakah alamat halaman benar-benar punya `page.jsx` |
 | `open-browser.ps1` | `.agents/plugins/my-skills-quilvian/skills/quilvian-testing/scripts/` | Membuka Chrome headed dengan port debug untuk uji live |
 | `cdp-lib.mjs` | `.agents/plugins/my-skills-quilvian/skills/quilvian-testing/scripts/` | Pustaka uji: login, `check()` berstatus PASS/FAIL, screenshot, isi form, cegat POST |

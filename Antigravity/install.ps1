@@ -3,7 +3,7 @@
     Instalasi My Skills Quilvian untuk Google Antigravity (AGY / IDE / CLI).
 
 .DESCRIPTION
-    Script ini memasang 6 skill alur kerja cepat Quilvian (Analisis -> Planning ->
+    Script ini memasang 7 skill alur kerja cepat Quilvian (Analisis -> Planning ->
     Implementasi -> Testing, plus Plan & Repair bila testing menemukan masalah) ke lingkungan Google Antigravity tanpa mengubah
     skill atau rules milik QuilvianEngineeringSkills yang sudah terpasang.
 
@@ -356,6 +356,7 @@ Write-Host '  3. "Gunakan skill quilvian-planning untuk membuatkan planning ..."
 Write-Host '  4. "Gunakan skill quilvian-implementasi untuk mengerjakan planning ini"' -ForegroundColor Gray
 Write-Host '  5. "Gunakan skill quilvian-testing untuk menguji perubahan ini"' -ForegroundColor Gray
 Write-Host '  6. "Gunakan skill quilvian-plan-repair bila testing menemukan masalah"' -ForegroundColor Gray
+Write-Host '  7. "Gunakan skill quilvian-finishing untuk merapikan halaman menu berikutnya"' -ForegroundColor Gray
 if ($IsPluginMode) {
     Write-Host ""
     Write-Host "Kelola plugin via CLI: agy plugin list | agy plugin disable $PluginName | agy plugin enable $PluginName" -ForegroundColor DarkGray

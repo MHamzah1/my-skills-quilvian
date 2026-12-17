@@ -1,6 +1,6 @@
 # My Skills Quilvian (Antigravity Plugin)
 
-Bundle 6 skill alur kerja cepat Quilvian untuk Google Antigravity:
+Bundle 7 skill alur kerja cepat Quilvian untuk Google Antigravity:
 
 - `quilvian-alur-kerja` — orkestrator empat fase (`Analisis -> Planning -> Implementasi -> Testing`)
 - `quilvian-analisis` — penelusuran berbukti frontend hingga backend
@@ -9,3 +9,5 @@ Bundle 6 skill alur kerja cepat Quilvian untuk Google Antigravity:
 - `quilvian-testing` — ESLint, pemeriksa CSS, unit test baseline HEAD, build, dan uji browser headed CDP
 - `quilvian-plan-repair` — lingkaran perbaikan bila testing menemukan masalah
   (`Testing -> Masalah -> Plan & Repair (.md) -> Implementasi -> Testing ulang`)
+- `quilvian-finishing` — merapikan halaman menu satu per satu dan mengingat statusnya di
+  `STATUS_FINISHING_HALAMAN.md`

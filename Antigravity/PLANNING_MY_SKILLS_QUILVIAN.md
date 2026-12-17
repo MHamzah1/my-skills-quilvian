@@ -75,3 +75,19 @@ Jebakan baru di `quilvian-implementasi/references/jebakan.md` dari uji Kesiapan 
 ## 1.1.4 — 10 Desember 2026
 
 Akun uji UAT pkb dihapus dari DB dev. `quilvian-testing`: daftar akun uji diganti akun Bagian SDM (`sdm-1125-data.json`) dan kepala unit (`kdp-1210-atasan-data.json`); `cdp-lib.mjs` `account()` membaca kedua berkas itu. Baris jebakan akun pkb diperbarui. Teks kedua edisi identik.
+
+## 1.2.0 — 17 Desember 2026
+
+Skill baru `quilvian-finishing`, atas permintaan pengguna: merapikan halaman menu satu per satu dan selalu mengingat
+halaman mana yang sudah selesai.
+
+| No | Keputusan | Isi |
+| ---: | --- | --- |
+| 1 | Contoh acuan | Halaman tabel mengikuti Unit Layanan, halaman detail mengikuti Detail Departemen. Gambar acuannya dirender dari komponen asli dan disimpan di `references/` |
+| 2 | Ingatan status | Satu register per modul di `NewQuilvianSystemBackend/docs/module-blueprints/<modul>/docs/STATUS_FINISHING_HALAMAN.md`, bukan di folder skill, supaya sama untuk Claude dan Antigravity dan ikut ter-commit |
+| 3 | Pengisi register | `scripts/status-finishing.mjs` membaca menu kiri dan kode halaman, lalu memberi temuan beserta berkas dan barisnya. Status yang ditandai orang tidak pernah ditimpa |
+| 4 | Pengaman | `selesai` ditolak bila masih ada temuan utama. Halaman selesai yang menyimpang lagi diberi tanda ⚠️ |
+| 5 | Panduan lama dibetulkan | `pola-frontend.md` bagian 3 dulu menaruh tombol Tambah di `Hero`, berlawanan dengan Unit Layanan |
+| 6 | Lingkup | Hanya susunan dan tampilan. Endpoint baru lewat planning, bug lewat plan-repair |
+
+Teks kedua edisi identik, kecuali penyesuaian alat Antigravity.

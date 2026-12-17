@@ -24,6 +24,7 @@ satu dokumen plan-repair setiap kali testing menemukan masalah.
 | `quilvian-implementasi` | Planning sudah disetujui | "oke lanjut", "kerjakan" |
 | `quilvian-testing` | Menguji hasil kerja | "tolong diuji", "cek di browser" |
 | `quilvian-plan-repair` | Testing menemukan masalah, atau ada bug di layar yang sudah berjalan | "uji gagal, tolong perbaiki", "ada error di layar ini, perbaiki" |
+| `quilvian-finishing` | Merapikan halaman menu satu per satu (tabel mengikuti Unit Layanan, detail mengikuti Detail Departemen) dan melihat status yang sudah selesai | "finishing halaman Lowongan", "lanjut halaman berikutnya", "halaman mana yang belum?" |
 
 Semua skill opsional. Claude memakainya bila diminta atau bila permintaannya jelas cocok.
 
@@ -86,6 +87,7 @@ Pilih salah satu cara (A atau B) saja; memasang keduanya membuat skill tampil du
 
 | Skrip | Letak | Fungsi |
 | --- | --- | --- |
+| `status-finishing.mjs` | `skills/quilvian-finishing/scripts/` | Memeriksa halaman terhadap contoh dan mencatat statusnya di `STATUS_FINISHING_HALAMAN.md` |
 | `cek-rute.ps1` | `skills/quilvian-analisis/scripts/` | Memeriksa apakah alamat halaman benar-benar punya `page.jsx` |
 | `open-browser.ps1` | `skills/quilvian-testing/scripts/` | Membuka Chrome headed dengan port debug untuk uji live |
 | `cdp-lib.mjs` | `skills/quilvian-testing/scripts/` | Pustaka uji: login, `check()` berstatus PASS/FAIL, screenshot, isi form, cegat POST |

@@ -27,6 +27,8 @@ Muat skill fase dengan tool Skill ketika fase itu dimulai, lalu ikuti isinya.
   test yang tidak disengaja. Termasuk masalah yang dilaporkan pengguna dari uji mereka sendiri.
 - **Bukan masalah:** skrip uji yang salah, atau error lint/build pada kode yang baru ditulis — keduanya
   diperbaiki langsung tanpa dokumen.
+- Menyeragamkan tampilan halaman tabel atau detail yang sudah berjalan memakai skill quilvian-finishing,
+  yang mencatat statusnya per halaman; tidak perlu planning selama tidak butuh backend baru.
 - Bug pada layar yang sudah berjalan langsung masuk Plan & Repair (analisis singkat di dalamnya), tanpa
   planning baru. Fitur baru atau ubah desain tetap lewat Planning.
 

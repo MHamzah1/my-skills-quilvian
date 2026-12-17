@@ -48,15 +48,24 @@ if (result.ok) { /* result.body = hasil service */ }
 
 ## 3. Kerangka layar daftar
 
+Halaman menu yang berisi tabel mengikuti contoh Unit Layanan. Aturan dan kerangka lengkapnya ada di skill
+quilvian-finishing, `references/standar-halaman-tabel.md`. Yang paling sering keliru: tombol Tambah ada di
+kanan judul tabel (`actions` pada `DataFilter`), **bukan** di `Hero`, dan detail dibuka dengan klik dua kali.
+
 ```jsx
 <div className={`administrator-region-page ${baseStyles.dataPage} ${themeStyles.regionTheme}`}>
   <div className={`region-page-shell ${baseStyles.dataShell} ${tableStyles.tableShell}`}>
-    <Hero eyebrow="Layanan Mandiri" title="..." description="..." actions={canCreate ? <BaseButton variant="primary" onClick={openForm}>+ Ajukan ...</BaseButton> : null} />
-    <SummaryGrid items={summaryItems} loading={summary.loading} minWidth={150} />
+    <Hero eyebrow="Layanan Mandiri" title="..." description="..." />
+    <SummaryGrid items={summaryItems} loading={summary.loading} minWidth={155} />
+    <DataFilter title="Data ..." description="Klik dua kali pada baris untuk membuka detail." searchKeyword={...} onSearchChange={...} onReset={...}
+      actions={canCreate ? <BaseButton variant="primary" onClick={openForm}>+ Tambah ...</BaseButton> : null}>
+      {/* penyaring khas, lalu jumlah baris sebagai anak terakhir */}
+    </DataFilter>
     <InformationAlert variant="danger" message={list.errorMessage} />
     <DataTable
       className={tableStyles.regionDataTable} columns={columns} data={list.data.items} loading={list.loading}
       loadingText="Memuat ..." emptyTitle="Belum ada ..." emptyDescription="..." rowKey={(row) => row.id}
+      onRowDoubleClick={openDetail} getRowTitle={() => "Klik dua kali untuk membuka detail"}
       pageNumber={pageNumber} pageSize={PAGE_SIZE} totalData={list.data.totalData} totalPage={list.data.totalPage || 1}
       onPageChange={setPageNumber} PaginationComponent={RegionPagination} sortLatestFirst={false}
     />
@@ -71,7 +80,8 @@ Impor gaya: `baseStyles` = `@/style/components/features/base-features/base-data-
 `themeStyles` = `@/style/administrator/region/administrator-region-tokens.module.css`,
 `hrStyles` = `@/style/hr/shared/hr-shared.module.css` (`formGrid`, `formFull`, `formNote`),
 `panelStyles` = `@/style/hr/workforce-core/workforce-core.module.css` (`toolbarGroup`).
-Panel bertajuk: `HrPanel` dari `@/components/features/hr/shared/hr-panel` (`title`, `description`, `actions`).
+Halaman detail: `HrDetailPage` dan `HrDetailSection` dari `@/components/features/hr/shared/hr-detail` (skill
+quilvian-finishing, `references/standar-halaman-detail.md`). `HrPanel` hanya untuk halaman lama yang belum dirapikan.
 
 ## 4. Kolom tabel
 
