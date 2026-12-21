@@ -166,3 +166,7 @@ halaman mana yang sudah selesai.
 | 6 | Lingkup | Hanya susunan dan tampilan. Endpoint baru lewat planning, bug lewat plan-repair |
 
 Teks kedua edisi identik, kecuali penyesuaian alat Antigravity.
+
+## 1.2.1 — 21 Desember 2026
+
+Jebakan baru di `quilvian-implementasi/references/jebakan.md` dari PLAN-REPAIR-053 (Kotak Masuk & Layanan SDM): `params` Next.js 16 wajib di-`await`, tautan unduh `/api/v1` relatif, nilai filter yang tidak dikenal backend, batas SLA alur kerja ada di penugasan/tahap (bukan `SlaDeadline`), eskalasi lewat mesin resmi (bukan `ApproverEmployeeId`), dan selektor tombol `Tutup` di skrip uji. Teks kedua edisi identik.

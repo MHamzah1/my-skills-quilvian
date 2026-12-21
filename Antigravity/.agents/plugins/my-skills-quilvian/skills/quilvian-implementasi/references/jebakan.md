@@ -35,6 +35,9 @@ Setiap baris berasal dari kejadian nyata. Tambahkan baris baru setiap menemukan 
 | Pemetaan galat per status di util layar | Semua 409 diganti "diubah orang lain", padahal backend memakai 409 juga untuk data ganda ("… sudah diisi", "… sudah ada") | Pesan server dipakai bila ada; kalimat bawaan hanya cadangan untuk respons tanpa pesan |
 | Toast lalu `router.replace` ke rute `[id]` yang di-`key={id}` | Komponen detail dipasang ulang, toast hilang — pengguna tidak tahu draf sudah dibuat | Bawa pesan lewat `sessionStorage` dan baca di layar tujuan saat mount |
 | `ResourceFilterSelect`/`HrResourceField` di dialog Ubah | Nilai tersimpan tampil "Pilih …" karena id-nya belum ada di halaman opsi pertama | Kirim `selectedOption={{ value, label }}` dari data baris |
+| `params` sinkron di `page.jsx` rute dinamis (Next.js 16) | `params` berupa Promise, jadi `params.hash` selalu `undefined` (21 Des: verifikasi QR surat selalu "Hash verifikasi tidak tersedia.", PLAN-REPAIR-053) | `export default async function Page({ params }) { const { hash } = (await params) \|\| {}; }` |
+| Tautan unduh `<a href="/api/v1/...">` | Menuju server Next.js (`:3000`), 404, tanpa token | Fungsi service `responseType: "blob"` + `saveBlobAsFile`; badan galat Blob diurai `withHrJsonErrorBody` |
+| Nilai opsi filter ditebak (mis. `dueStatus=normal`) | Backend memakai `switch` dengan cabang bawaan `Where(x => false)`: selalu 0 baris tanpa galat | Samakan nilai opsi dengan cabang `switch` backend |
 
 ## Repo & alat
 
@@ -69,3 +72,6 @@ Setiap baris berasal dari kejadian nyata. Tambahkan baris baru setiap menemukan 
 | Tautan ke data pegawai dengan UUID mentah (`/hr/master-data/employee/{uuid}/workforce/...`) | Editor pegawai mengganti UUID menjadi token rute privat lalu `router.replace` ke `/{token}/workforce`; sub-path hilang dan pengguna mendarat di ringkasan profil (10 Des: tombol Lengkapi Kesiapan Data Pegawai, PLAN-REPAIR-029) | Daftarkan token dulu: `registerPrivateRouteToken({ scope: "hr-master-data-employee", type: "employee", id, label, code })`, lalu bangun alamat dengan token itu |
 | Rute `/hr/master-data/employee/{id}/workforce/{key}/create` | Editor lama (`EmployeeWorkforceEditorView`) tampil tanpa gaya dan tidak ditautkan menu mana pun | Arahkan ke tab `/workforce/{key}` (`EmployeeWorkforceManageView`, tab langsung terpilih, tombol Tambah di tab) |
 | Uji tautan "alamat memuat X" (`waitForURL(url => url.includes(...))`) | Lulus padahal halaman sesudahnya dialihkan ke alamat lain | Tunggu halaman stabil (5–8 dtk), lalu periksa alamat akhir dengan `endsWith` dan isi halaman tujuan |
+| Batas SLA alur kerja dibaca dari `TrxWorkflowInstance.SlaDeadline` | Kolom itu selalu NULL; monitor overdue kosong dan laporan selalu 100% (21 Des) | Batas nyata di `DueAt` penugasan aktif lalu tahap aktif (urutan sama dengan kotak masuk) |
+| Eskalasi/pengalihan dengan menulis `ApproverEmployeeId` | Kotak masuk hanya menampilkan penugasan `ApproverEmployeeId == null`, jadi tiket hilang dari semua kotak masuk | Pakai mesin resmi `WorkflowService.AddEscalationAssignmentAsync` (HRD-DEC-232) atau pola Plh (`AssignedApproverUserId` + `OriginalApproverUserId`) |
+| `getByRole("button", { name: "Tutup" })` di modal | Cocok sebagian dengan tombol lain → strict mode violation | `{ name: "Tutup", exact: true }` lalu `.last()` |
