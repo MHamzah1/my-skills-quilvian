@@ -4,12 +4,12 @@ description: >-
   Menguji satu menu, sub modul, atau alur kerja Quilvian di browser yang
   terlihat pengguna dengan akun testing, lalu membuat paket dokumennya, yaitu
   test case Excel, analisis kesiapan master data, temuan, rekaman layar, video
-  edukasi, dan User Guide PDF bergambar untuk pengguna rumah sakit. Data uji
-  dibuat lewat layar aplikasi di server dev atau localhost. Gunakan ketika
-  pengguna meminta "buatkan test case dan user guide", "testing menu ini lalu
-  buat panduan", "buat user guide PDF dengan screenshot", atau meminta rekaman
-  uji untuk edukasi. Bukan untuk memeriksa kode sesudah implementasi, yang
-  memakai quilvian-testing.
+  edukasi, dan User Guide PDF bergambar berbahasa sehari-hari untuk client
+  rumah sakit. Data uji dibuat lewat layar aplikasi di server dev atau
+  localhost. Gunakan ketika pengguna meminta "buatkan test case dan user
+  guide", "testing menu ini lalu buat panduan", "buat user guide PDF dengan
+  screenshot", atau meminta rekaman uji untuk edukasi. Bukan untuk memeriksa
+  kode sesudah implementasi, yang memakai quilvian-testing.
 ---
 
 # Uji Menu dan Buat User Guide
@@ -19,8 +19,10 @@ Satu kali jalan untuk satu menu, sub modul, atau alur kerja Quilvian. Hasil akhi
 | Hasil | Berkas |
 | --- | --- |
 | Test case, kesiapan master data, temuan, ringkasan | `Test_Case_<Judul>.xlsx` |
-| User Guide dengan screenshot bernomor | `User_Guide_<Judul>.pdf` |
+| User Guide untuk **client**, dengan screenshot bernomor | `User_Guide_<Judul>.pdf` |
 | Bahan edukasi | rekaman layar (GIF atau video) dan `Video_Edukasi_<Judul>.mp4` |
+
+User Guide disampaikan ke client, yaitu pengguna rumah sakit yang bukan orang teknis. Excel test case beserta temuannya untuk tim internal; jangan dikirim ke client.
 
 Untuk memeriksa hasil kode sesudah implementasi (lint, unit test, build, uji tanpa menulis database), pakai skill `quilvian-testing`. Skill ini memang membuat data uji lewat layar aplikasi, jadi hanya untuk server dev atau localhost.
 
@@ -58,6 +60,7 @@ Pilih browser sesuai lingkungan. Rinciannya di [references/panduan-browser.md](r
 - Isi hanya lewat layar aplikasi. Jangan menulis langsung ke database.
 - Proses hanya data uji buatan sesi ini. Jangan mengubah, menyetujui, atau menghapus data lama.
 - Dokumen contoh, misalnya SK, harus bertuliskan jelas bahwa itu dokumen contoh untuk testing.
+- Isi kolom yang akan tampil di User Guide dengan contoh yang wajar. Tanda data uji cukup di nomor dokumen atau catatan yang tidak ikut terpotret.
 - Ambil screenshot **sebelum** dan **sesudah** setiap aksi penting, tanpa pesan kesalahan sisa kasus negatif. Screenshot itulah bahan User Guide.
 - Rekam layar per alur kerja. Jangan merekam saat mengisi sandi.
 - Catat hasil aktual apa adanya, termasuk nomor dokumen dan bunyi pesan.
@@ -70,7 +73,7 @@ Salin [references/contoh-data.json](references/contoh-data.json) menjadi `data.j
 
 - `status` hanya boleh `Lulus`, `Lulus dengan catatan`, `Gagal`, atau `Belum diuji`.
 - Temuan yang hanya dibaca dari kode ditulis bersumber "Dari kode, belum diuji".
-- User Guide ditulis untuk pengguna rumah sakit: kalimat perintah pendek, nama tombol persis seperti di layar dan ditebalkan, tanpa istilah teknis, tanpa daftar bug.
+- User Guide ditulis menurut [references/bahasa-client.md](references/bahasa-client.md). Baca berkas itu sebelum menulis bagian `guide`.
 
 ### 6. Buat dokumen
 
@@ -84,7 +87,7 @@ Bila bekerja di komputer pengguna dan ia tidak menyebut folder lain, simpan scre
 
 ### 7. Periksa hasil
 
-Buka PDF dan lihat setiap halamannya: kotak merah harus tepat di tombol, gambar terbaca, dan tidak ada langkah yang terpisah jauh dari gambarnya. Cocokkan jumlah di lembar Ringkasan dengan test case. Pastikan tidak ada sandi di dokumen mana pun.
+Buka PDF dan lihat setiap halamannya: kotak merah harus tepat di tombol, gambar terbaca, dan tidak ada langkah yang terpisah jauh dari gambarnya. Baca sekali lagi sebagai orang yang belum pernah membuka menu itu: apakah jelas gunanya, langkahnya, dan hasilnya. Pastikan gambar tidak menampilkan tulisan "Data uji", pesan kesalahan sisa pengujian, atau nama pegawai. Cocokkan jumlah di lembar Ringkasan dengan test case. Pastikan tidak ada sandi di dokumen mana pun.
 
 ## Laporan akhir
 
@@ -93,7 +96,8 @@ Buka PDF dan lihat setiap halamannya: kotak merah harus tepat di tombol, gambar 
 3. Letak dokumen dan rekaman.
 4. Temuan terpenting beserta sumber buktinya.
 5. Data uji yang tertinggal di server beserta statusnya.
-6. Hal yang perlu diputuskan atau disediakan pengguna.
+6. Bagian User Guide yang menjelaskan langkah yang belum diuji, supaya pengguna memutuskan apakah panduan sudah boleh dikirim ke client.
+7. Hal yang perlu diputuskan atau disediakan pengguna.
 
 ## Batasan
 

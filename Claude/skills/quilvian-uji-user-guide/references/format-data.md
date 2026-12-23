@@ -10,6 +10,8 @@ Contoh lengkap ada di [contoh-data.json](contoh-data.json). Semua teks boleh mem
 | `testCase[]` | `menu`, `skenario`, `jenis` (Positif/Negatif), `akun`, `prasyarat`, `langkah` (daftar), `data`, `harapan`, `aktual`, `status`, `bukti`, `bab` |
 | `masterData[]` | `data`, `status`, `kondisi`, `tindakan` |
 | `temuan[]` | `temuan`, `tingkat`, `menu`, `sumber`, `saran` |
+| `guide.untuk` | Nama rumah sakit atau client. Tampil di sampul. |
+| `guide.istilahDiizinkan` | Opsional. Istilah yang tetap boleh dipakai walau terdeteksi teknis. |
 | `guide.bab[]` | `judul` dan `isi` (daftar blok di bawah) |
 | `video[]` | Slide judul: `judul`, `keterangan`. Slide gambar: `berkas`, `keterangan`, `detik` (opsional). |
 
@@ -28,10 +30,4 @@ Contoh lengkap ada di [contoh-data.json](contoh-data.json). Semua teks boleh mem
 
 Koordinat `potong` dan `kotak` memakai piksel gambar asli. Bila kotaknya lebih dari satu, nomornya otomatis 1, 2, 3, dan dirujuk di langkah sebagai (1), (2), (3).
 
-## Susunan bab yang disarankan
-
-1. Alur kerja dan persiapan: diagram alur, siapa melakukan apa, data yang harus siap
-2. Masuk ke sistem
-3. Satu bab per layar, urut sesuai alur kerja
-4. Menyetujui dokumen, bila ada
-5. Pesan yang sering muncul dan cara mengatasinya
+Susunan bab dan aturan bahasanya ada di [bahasa-client.md](bahasa-client.md).

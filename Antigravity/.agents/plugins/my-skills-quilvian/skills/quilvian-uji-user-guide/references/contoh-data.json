@@ -18,13 +18,15 @@
     { "temuan": "Uraian masalah", "tingkat": "Sedang", "menu": "Batch Formasi Awal", "sumber": "Terlihat saat uji", "saran": "Usulan perbaikan" }
   ],
   "guide": {
+    "untuk": "Nama Rumah Sakit",
     "bab": [
       {
-        "judul": "Membuat batch",
+        "judul": "Mencatat formasi dari SK",
         "isi": [
-          { "teks": "Gunakan menu ini untuk mencatat formasi dari SK." },
+          { "teks": "Gunakan menu ini saat direksi sudah menerbitkan SK formasi dan jumlah pegawainya perlu dicatat." },
           { "langkah": ["Klik **+ Buat Batch** (1).", "Isi kolom bertanda * (2)."] },
           { "gambar": { "berkas": "01-daftar.png", "keterangan": "Daftar batch", "potong": [212, 62, 1568, 630], "kotak": [[1422, 115, 1518, 151], [264, 460, 1178, 498]] } },
+          { "catatan": "Batch masuk ke Kepala Bagian SDM untuk disetujui.", "label": "Hasilnya" },
           { "catatan": "Batch yang sudah diajukan tidak bisa diubah.", "label": "Penting" }
         ]
       }

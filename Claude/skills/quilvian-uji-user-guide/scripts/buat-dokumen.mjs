@@ -50,19 +50,21 @@ function gambar(berkas) {
   }
   throw new Error(`Bukan PNG atau JPG yang dikenali: ${path}`);
 }
-function svg(g) {
+let nomorKlip = 0; // area di luar potongan tidak boleh ikut tampil, karena bisa memuat nama pegawai
+// lebar: porsi lebar halaman (0-1), supaya nomor dan garis tetap terbaca pada gambar kecil.
+function svg(g, lebar = 1) {
   const { path, w, h } = gambar(g.berkas);
   const [x0, y0, x1, y1] = g.potong || [0, 0, w, h];
   if (x0 < 0 || y0 < 0 || x1 > w || y1 > h || x1 <= x0 || y1 <= y0) throw new Error(`Area potong ${g.berkas} di luar gambar ${w}x${h}`);
   const kotak = g.kotak || [];
-  const s = (x1 - x0) / 1356;
+  const s = (x1 - x0) / 1356 / lebar;
   const marks = kotak.map(([a, b, c, d], i) => {
     const r = 17 * s, cx = Math.max(a, x0 + r), cy = Math.max(b, y0 + r);
     const no = kotak.length > 1
       ? `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#e03131"/><text x="${cx}" y="${cy}" font-size="${22 * s}" font-weight="700" fill="#fff" text-anchor="middle" dominant-baseline="central">${i + 1}</text>` : "";
     return `<rect x="${a - 3}" y="${b - 3}" width="${c - a + 6}" height="${d - b + 6}" rx="${8 * s}" fill="none" stroke="#e03131" stroke-width="${4 * s}"/>${no}`;
   }).join("");
-  return `<svg viewBox="${x0} ${y0} ${x1 - x0} ${y1 - y0}" style="aspect-ratio:${x1 - x0}/${y1 - y0}"><image href="${pathToFileURL(path)}" width="${w}" height="${h}"/>${marks}</svg>`;
+  return `<svg viewBox="${x0} ${y0} ${x1 - x0} ${y1 - y0}" style="aspect-ratio:${x1 - x0}/${y1 - y0}"><clipPath id="k${++nomorKlip}"><rect x="${x0}" y="${y0}" width="${x1 - x0}" height="${y1 - y0}"/></clipPath><image href="${pathToFileURL(path)}" width="${w}" height="${h}" clip-path="url(#k${nomorKlip})"/>${marks}</svg>`;
 }
 
 /* ---------- Chrome dan ffmpeg ---------- */
@@ -90,20 +92,49 @@ function blok(b) {
   if (b.subjudul) return `<h3>${rich(b.subjudul)}</h3>`;
   if (b.langkah) return `<ol start="${b.mulai || 1}">${b.langkah.map((x) => `<li>${rich(x)}</li>`).join("")}</ol>`;
   if (b.catatan) return `<div class="note"><b>${esc(b.label || "Catatan")}.</b> ${rich(b.catatan)}</div>`;
-  if (b.gambar) return `<figure style="width:${esc(b.gambar.lebar || "100%")}">${svg(b.gambar)}<figcaption>${rich(b.gambar.keterangan)}</figcaption></figure>`;
-  if (b.berdampingan) return `<div class="two">${b.berdampingan.map((g) => `<figure>${svg(g)}<figcaption>${rich(g.keterangan)}</figcaption></figure>`).join("")}</div>`;
+  if (b.gambar) return `<figure style="width:${esc(b.gambar.lebar || "100%")}">${svg(b.gambar, (parseFloat(b.gambar.lebar) || 100) / 100)}<figcaption>${rich(b.gambar.keterangan)}</figcaption></figure>`;
+  if (b.berdampingan) return `<div class="two">${b.berdampingan.map((g) => `<figure>${svg(g, 0.48)}<figcaption>${rich(g.keterangan)}</figcaption></figure>`).join("")}</div>`;
   if (b.tabel) return `<table><tr>${b.tabel.kepala.map((x) => `<th>${rich(x)}</th>`).join("")}</tr>${b.tabel.baris.map((r) => `<tr>${r.map((c) => `<td>${rich(c)}</td>`).join("")}</tr>`).join("")}</table>`;
   if (b.alur) return `<div class="flow">${b.alur.map(([a, c]) => `<div><b>${rich(a)}</b>${rich(c)}</div>`).join("<i>&#8594;</i>")}</div>`;
   throw new Error(`Jenis blok tidak dikenal: ${Object.keys(b).join(", ")}`);
 }
+// User Guide dibaca client (pengguna rumah sakit), jadi istilah dan catatan tim teknis ditolak.
+// Teks **tebal** dilewati karena berisi nama tombol atau menu persis seperti di layar.
+const TEKNIS = /\b(database|basis data|api|endpoint|back-?end|front-?end|server|localhost|staging|runtime|workflow|query|payload|null|bug|error|debug|deploy|skrip|script|super ?admin|data uji|testing|test case|tc-\d+|master data|validasi)\b/gi;
+function periksaBahasa(bab) {
+  const boleh = (D.guide.istilahDiizinkan || []).map((x) => x.toLowerCase()), temu = [];
+  const telusur = (v, letak, kunci) => {
+    if (typeof v === "string") {
+      if (["berkas", "lebar"].includes(kunci)) return;
+      const kata = (v.replace(/\*\*.+?\*\*/g, " ").match(TEKNIS) || []).filter((k) => !boleh.includes(k.toLowerCase()));
+      if (kata.length) temu.push(`  - Bab "${letak}": ${[...new Set(kata)].join(", ")} -> "${v.slice(0, 90)}"`);
+    } else if (v && typeof v === "object") for (const [k, x] of Object.entries(v)) telusur(x, letak, k);
+  };
+  bab.forEach((b) => telusur(b, b.judul));
+  if (temu.length) throw new Error(`User Guide untuk client masih memuat istilah teknis. Ganti dengan bahasa sehari-hari:\n${temu.join("\n")}`);
+}
+// Subjudul, langkah, dan gambarnya disatukan supaya tidak terpisah halaman.
+function susun(isi) {
+  const hasil = [];
+  for (let i = 0; i < isi.length; i++) {
+    let j = i;
+    if (isi[j].subjudul) j++;
+    if ((isi[j]?.langkah || isi[j]?.teks) && (isi[j + 1]?.gambar || isi[j + 1]?.berdampingan)) {
+      hasil.push(`<div class="satu">${isi.slice(i, j + 2).map(blok).join("")}</div>`);
+      i = j + 1;
+    } else hasil.push(blok(isi[i]));
+  }
+  return hasil.join("");
+}
 function guide() {
   const bab = D.guide?.bab;
   if (!bab?.length) throw new Error("guide.bab kosong di data.json");
+  periksaBahasa(bab);
   const css = `@page{size:A4;margin:18mm 17mm;@bottom-left{content:"${D.judul.replace(/["\\]/g, "")}";font:9pt ${FONT};color:#667}@bottom-right{content:counter(page);font:9pt ${FONT};color:#667}}
 @page :first{@bottom-left{content:""}@bottom-right{content:""}}
 *{box-sizing:border-box}body{font:11pt/1.5 ${FONT};color:#17303a;margin:0;-webkit-print-color-adjust:exact}
 h1{font-size:30pt;line-height:1.2;margin:0 0 6mm}h2{font-size:19pt;color:#0b7285;margin:0 0 4mm;break-before:page;break-after:avoid}h3{font-size:13pt;margin:6mm 0 2mm;break-after:avoid}
-p{margin:0 0 3mm;white-space:pre-line}ol{margin:2mm 0;padding-left:8mm;break-after:avoid}li{margin-bottom:1.5mm}
+p{margin:0 0 3mm;white-space:pre-line}ol{margin:2mm 0;padding-left:8mm;break-after:avoid;break-inside:avoid}li{margin-bottom:1.5mm}.satu{break-inside:avoid}
 figure{margin:2mm auto 5mm;break-inside:avoid;text-align:center}svg{width:100%;max-height:125mm;border:1px solid #cfdfe3;border-radius:2mm}figcaption{font-size:10pt;color:#52707a;margin-top:1mm}
 table{border-collapse:collapse;width:100%;margin:2mm 0 4mm;font-size:10.5pt}th{background:#0b7285;color:#fff;text-align:left}td,th{border:1px solid #cfdfe3;padding:2mm 2.5mm;vertical-align:top}tr{break-inside:avoid}
 .note{background:#e8f5f8;border-radius:2mm;padding:3mm 4mm;margin:3mm 0 5mm;break-inside:avoid}
@@ -111,8 +142,8 @@ table{border-collapse:collapse;width:100%;margin:2mm 0 4mm;font-size:10.5pt}th{b
 .two{display:flex;gap:5mm;align-items:flex-start;break-inside:avoid}.two figure{flex:1}.two svg{max-height:100mm}
 .cover{height:250mm;display:flex;flex-direction:column;justify-content:center}.toc a{color:inherit;text-decoration:none;display:block;padding:1.8mm 0;border-bottom:1px solid #dfe9ec}.toc b{display:inline-block;width:10mm;color:#0b7285}`;
   const html = `<!doctype html><html lang="id"><meta charset="utf-8"><title>${esc(D.judul)}</title><style>${css}</style><body>
-<div class="cover"><h1>Panduan Pengguna<br>${esc(D.judul)}</h1><p>${esc([D.sistem, D.tanggal].filter(Boolean).join("\n"))}</p><div class="toc">${bab.map((b, i) => `<a href="#b${i}"><b>${i + 1}</b>${esc(b.judul)}</a>`).join("")}</div></div>
-${bab.map((b, i) => `<h2 id="b${i}">${i + 1}. ${esc(b.judul)}</h2>${b.isi.map(blok).join("")}`).join("")}</body></html>`;
+<div class="cover"><h1>Panduan Pengguna<br>${esc(D.judul)}</h1><p>${esc([D.guide.untuk && `Disusun untuk ${D.guide.untuk}`, D.sistem, D.tanggal].filter(Boolean).join("\n"))}</p><div class="toc">${bab.map((b, i) => `<a href="#b${i}"><b>${i + 1}</b>${esc(b.judul)}</a>`).join("")}</div></div>
+${bab.map((b, i) => `<h2 id="b${i}">${i + 1}. ${esc(b.judul)}</h2>${susun(b.isi)}`).join("")}</body></html>`;
   const tmp = mkdtempSync(join(tmpdir(), "guide-"));
   const pdf = join(out, `User_Guide_${slug}.pdf`);
   try {
