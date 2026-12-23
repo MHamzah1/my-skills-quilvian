@@ -1,0 +1,37 @@
+{
+  "judul": "Nama Menu",
+  "sistem": "Quilvian Hospital Information System",
+  "tanggal": "23 Desember 2026",
+  "folderGambar": "./screenshots",
+  "testCase": [
+    {
+      "menu": "Batch Formasi Awal", "skenario": "Simpan batch kosong", "jenis": "Negatif", "akun": "Pembuat",
+      "prasyarat": "-", "langkah": ["Klik + Buat Batch", "Klik Simpan"], "data": "Kosong",
+      "harapan": "Ditolak dengan pesan kolom wajib", "aktual": "Muncul pesan kolom wajib",
+      "status": "Lulus", "bukti": "01_Batch.gif", "bab": "3"
+    }
+  ],
+  "masterData": [
+    { "data": "Unit organisasi", "status": "Siap", "kondisi": "Unit yang diuji aktif", "tindakan": "-" }
+  ],
+  "temuan": [
+    { "temuan": "Uraian masalah", "tingkat": "Sedang", "menu": "Batch Formasi Awal", "sumber": "Terlihat saat uji", "saran": "Usulan perbaikan" }
+  ],
+  "guide": {
+    "bab": [
+      {
+        "judul": "Membuat batch",
+        "isi": [
+          { "teks": "Gunakan menu ini untuk mencatat formasi dari SK." },
+          { "langkah": ["Klik **+ Buat Batch** (1).", "Isi kolom bertanda * (2)."] },
+          { "gambar": { "berkas": "01-daftar.png", "keterangan": "Daftar batch", "potong": [212, 62, 1568, 630], "kotak": [[1422, 115, 1518, 151], [264, 460, 1178, 498]] } },
+          { "catatan": "Batch yang sudah diajukan tidak bisa diubah.", "label": "Penting" }
+        ]
+      }
+    ]
+  },
+  "video": [
+    { "judul": "Batch Formasi Awal", "keterangan": "Panduan langkah demi langkah" },
+    { "berkas": "01-daftar.png", "keterangan": "Klik + Buat Batch", "detik": 4 }
+  ]
+}
