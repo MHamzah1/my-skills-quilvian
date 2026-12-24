@@ -1,6 +1,6 @@
 ---
 name: quilvian-uji-user-guide
-description: Menguji semua layar dan aksi satu sub menu Quilvian di browser yang terlihat pengguna, lalu menentukan hasilnya. Bila aman, membuat User Guide PDF bergambar untuk client rumah sakit beserta rekaman layar. Bila ada error, menganalisis setiap masalah (data belum siap atau source code rusak) dan membuat laporan masalah. Data uji dibuat lewat layar aplikasi di server dev atau localhost. Gunakan ketika pengguna meminta "testing menu ini", "testing lalu buat user guide", "buatkan laporan error", "analisis errornya, data atau kode", atau meminta uji ulang sesudah perbaikan. Bukan untuk memeriksa kode sesudah implementasi, yang memakai quilvian-testing.
+description: Menguji semua layar dan aksi satu sub menu Quilvian di browser yang terlihat pengguna, lalu menentukan hasilnya. Bila aman, membuat User Guide PDF bergambar untuk client rumah sakit beserta rekaman layar. Bila ada error, menganalisis setiap masalah menurut jenisnya (data, hak akses, aturan proses, fungsi, atau tampilan) dan membuat laporan masalah. Data uji dibuat lewat layar aplikasi di server dev atau localhost. Gunakan ketika pengguna meminta "testing menu ini", "testing lalu buat user guide", "buatkan laporan error", "analisis jenis errornya", atau meminta uji ulang sesudah perbaikan. Bukan untuk memeriksa kode sesudah implementasi, yang memakai quilvian-testing.
 ---
 
 # Uji Menu dan Buat User Guide
@@ -73,9 +73,14 @@ Baca [references/analisis-masalah.md](references/analisis-masalah.md), lalu beri
 
 | Jenis | Artinya | Yang memperbaiki |
 | --- | --- | --- |
-| `Data belum siap` | Kode bekerja sesuai rancangan, tetapi master data, alur persetujuan, atau izin akun belum diisi | Admin atau pemilik data |
-| `Source code rusak` | Datanya sudah lengkap, tetapi hasilnya salah. Berkas dan barisnya disebut | Developer |
-| `Belum pasti` | Bukti belum cukup. Tulis apa yang masih harus dicek | Ditentukan setelah dicek |
+| `Data belum siap` | Master data, alur persetujuan, atau pengaturan masih kosong atau saling bertentangan | Admin atau pemilik data |
+| `Hak akses belum diatur` | Akun belum diberi izin yang dibutuhkan untuk tugasnya | Admin |
+| `Aturan proses belum sesuai` | Proses berjalan, tetapi aturan rumah sakit tidak dijaga sistem | Developer |
+| `Fungsi belum berjalan sesuai` | Tombol, perpindahan halaman, atau penyimpanan data memberi hasil yang salah | Developer |
+| `Tampilan belum sesuai` | Prosesnya benar, tetapi angka, teks, atau tombol di layar menyesatkan | Developer |
+| `Perlu pengecekan lanjutan` | Penyebabnya belum terbukti. Tulis apa yang masih harus dicek | Ditentukan setelah dicek |
+
+Untuk jenis yang ditangani developer, sebutkan berkas dan baris kodenya. Pakai nama jenis persis seperti di tabel; jangan menulis "source code rusak" atau istilah yang menyalahkan.
 
 Jangan menebak. Bila kodenya tidak bisa dibaca atau versinya mungkin berbeda dengan server dev, katakan begitu.
 
@@ -115,7 +120,7 @@ Pada User Guide, buka PDF dan lihat setiap halamannya: kotak merah harus tepat d
 1. Satu kalimat hasil: aman atau ada error, dan apa yang menahannya.
 2. Jumlah test case per status.
 3. Letak dokumen dan rekaman.
-4. Masalah terpenting beserta jenisnya: data belum siap, source code rusak, atau belum pasti.
+4. Masalah terpenting beserta jenisnya, dan siapa yang menangani.
 5. Data uji yang tertinggal di server beserta statusnya.
 6. Hal yang perlu diputuskan atau disediakan pengguna.
 

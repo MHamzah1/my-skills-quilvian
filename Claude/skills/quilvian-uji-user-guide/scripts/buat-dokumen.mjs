@@ -116,7 +116,17 @@ function cetak(nama, isi, judul) {
 /* ---------- Masalah dan syarat aman ---------- */
 const STATUS = ["Lulus", "Lulus dengan catatan", "Gagal", "Belum diuji"];
 const TINGKAT = ["Tinggi", "Sedang", "Rendah"];
-const PEMILIK = { "Data belum siap": "Admin atau pemilik data", "Source code rusak": "Developer", "Belum pasti": "Ditentukan setelah dicek" };
+const CEK = "Perlu pengecekan lanjutan";
+const PEMILIK = {
+  "Data belum siap": "Admin atau pemilik data",
+  "Hak akses belum diatur": "Admin",
+  "Aturan proses belum sesuai": "Developer",
+  "Fungsi belum berjalan sesuai": "Developer",
+  "Tampilan belum sesuai": "Developer",
+  [CEK]: "Ditentukan setelah dicek",
+  "Aplikasi lambat atau tidak merespons": "Developer dan tim server",
+  "Koneksi ke sistem lain bermasalah": "Developer dan tim integrasi",
+};
 const temuan = (D.temuan || []).map((t, i) => ({ ...t, kode: t.kode || `E-${String(i + 1).padStart(2, "0")}` }));
 const terbuka = temuan.filter((t) => !t.selesai);
 // Aman: semua aksi utama lulus dan sudah diuji, serta tidak ada masalah Tinggi atau Sedang yang masih terbuka.
@@ -140,7 +150,7 @@ function periksaAnalisis() {
   for (const t of terbuka) {
     if (t.tingkat === "Rendah" && !t.jenis) continue;
     const wajib = ["jenis", ...(t.tingkat === "Rendah" ? [] : ["langkah", "hasil", "harapan", "saran"]),
-      ...(t.jenis === "Belum pasti" ? ["perluDicek"] : ["penyebab", "bukti"]), ...(t.jenis === "Source code rusak" ? ["lokasi"] : [])];
+      ...(t.jenis === CEK ? ["perluDicek"] : ["penyebab", "bukti"]), ...(PEMILIK[t.jenis] === "Developer" ? ["lokasi"] : [])];
     const kosong = wajib.filter((k) => !t[k] || !t[k].length);
     if (t.jenis && !PEMILIK[t.jenis]) kosong.push(`jenis harus salah satu dari: ${Object.keys(PEMILIK).join(", ")}`);
     if (kosong.length) kurang.push(`  - ${t.kode} ${t.temuan}: ${kosong.join(", ")}`);
@@ -161,13 +171,13 @@ function laporan() {
     const g = [].concat(t.gambar || []);
     g.forEach((b, i) => copyFileSync(gambar(b).path, join(out, `${t.kode}_${slugkan(t.temuan).slice(0, 60)}${g.length > 1 ? `_${i + 1}` : ""}${extname(b).toLowerCase()}`)));
     return `<section><h3>${esc(t.kode)} ${rich(t.temuan)}</h3><p class="tag"><span class="j${Object.keys(PEMILIK).indexOf(t.jenis)}">${esc(t.jenis)}</span> Prioritas ${esc(t.tingkat.toLowerCase())}. Diperbaiki oleh: ${esc(t.pemilik || PEMILIK[t.jenis])}</p>
-${butir("Menu", t.menu)}${butir("Langkah", t.langkah)}${butir("Hasil", t.hasil)}${butir("Seharusnya", t.harapan)}${butir(t.jenis === "Belum pasti" ? "Dugaan penyebab" : "Penyebab", t.penyebab)}${butir("Bukti", t.bukti)}${butir("Lokasi kode", t.lokasi)}${butir("Yang masih harus dicek", t.perluDicek)}${butir("Saran perbaikan", t.saran)}${butir("Rekaman", t.rekaman)}
+${butir("Menu", t.menu)}${butir("Langkah", t.langkah)}${butir("Hasil", t.hasil)}${butir("Seharusnya", t.harapan)}${butir(t.jenis === CEK ? "Dugaan penyebab" : "Penyebab", t.penyebab)}${butir("Bukti", t.bukti)}${butir("Lokasi kode", t.lokasi)}${butir("Yang masih harus dicek", t.perluDicek)}${butir("Saran perbaikan", t.saran)}${butir("Rekaman", t.rekaman)}
 ${g.map((b) => `<figure>${svg({ berkas: b })}</figure>`).join("")}</section>`;
   };
-  cetak(`Laporan_Error_${slug}.pdf`, `<style>${CSS}h2{break-before:auto;margin-top:9mm}section{margin-bottom:7mm}section svg{max-height:75mm}.tag,.l{break-after:avoid}.tag{color:#52707a}.tag span{color:#fff;border-radius:1mm;padding:.6mm 2mm;font-weight:700}.j0{background:#b35c00}.j1{background:#c92a2a}.j2{background:#5c6b70}ol{margin:0 0 3mm}</style><body>
+  cetak(`Laporan_Error_${slug}.pdf`, `<style>${CSS}h2{break-before:auto;margin-top:9mm}section{margin-bottom:7mm}section svg{max-height:75mm}.tag,.l{break-after:avoid}.tag{color:#52707a}.tag span{color:#fff;border-radius:1mm;padding:.6mm 2mm;font-weight:700}.j0,.j1{background:#b35c00}.j2,.j3{background:#c92a2a}.j4{background:#1971c2}.j5{background:#5c6b70}.j6,.j7{background:#6741d9}ol{margin:0 0 3mm}</style><body>
 <h1>Laporan Error<br>${esc(D.judul)}</h1><p>${esc([D.sistem, D.tanggal].filter(Boolean).join("\n"))}</p>
-<p>${utama.length ? `Ada ${utama.length} masalah yang harus diperbaiki: ${jumlah.map(([j, x]) => `${x.length} ${j.toLowerCase()}`).join(", ")}.` : "Tidak ada masalah prioritas tinggi atau sedang, tetapi pengujian belum tuntas."} User Guide belum dibuat sampai menu ini aman.</p>
-${utama.length ? tabel(["Kode", "Masalah", "Jenis", "Prioritas"], utama.map((t) => [t.kode, t.temuan, t.jenis, t.tingkat]), [10, 50, 25, 15]) + `<h2>Rincian masalah</h2>${utama.map(rinci).join("")}` : ""}
+<p>${utama.length ? `Ada ${utama.length} masalah yang harus ditangani.` : "Tidak ada masalah prioritas tinggi atau sedang, tetapi pengujian belum tuntas."} User Guide belum dibuat sampai menu ini aman.</p>
+${utama.length ? tabel(["Jenis error", "Jumlah", "Kode", "Yang menangani"], jumlah.map(([j, x]) => [j, x.length, x.map((t) => t.kode).join(", "), PEMILIK[j]]), [34, 10, 30, 26]) + tabel(["Kode", "Masalah", "Jenis", "Prioritas"], utama.map((t) => [t.kode, t.temuan, t.jenis, t.tingkat]), [10, 50, 25, 15]) + `<h2>Rincian masalah</h2>${utama.map(rinci).join("")}` : ""}
 ${data.length ? `<h2>Data yang belum siap</h2>${tabel(["Data", "Status", "Kondisi", "Tindakan"], data.map((m) => [m.data, m.status, m.kondisi, m.tindakan]))}` : ""}
 ${kecil.length ? `<h2>Perbaikan kecil</h2>${tabel(["Kode", "Masalah", "Menu", "Saran"], kecil.map((t) => [t.kode, t.temuan, t.menu, t.saran]))}` : ""}
 ${beres.length ? `<h2>Sudah diperbaiki</h2>${tabel(["Kode", "Masalah", "Hasil uji ulang"], beres.map((t) => [t.kode, t.temuan, t.selesai]))}` : ""}

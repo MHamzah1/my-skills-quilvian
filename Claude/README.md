@@ -25,7 +25,7 @@ satu dokumen plan-repair setiap kali testing menemukan masalah.
 | `quilvian-testing` | Menguji hasil kerja | "tolong diuji", "cek di browser" |
 | `quilvian-plan-repair` | Testing menemukan masalah, atau ada bug di layar yang sudah berjalan | "uji gagal, tolong perbaiki", "ada error di layar ini, perbaiki" |
 | `quilvian-finishing` | Merapikan halaman menu satu per satu (tabel mengikuti Unit Layanan, detail mengikuti Detail Departemen) dan melihat status yang sudah selesai | "finishing halaman Lowongan", "lanjut halaman berikutnya", "halaman mana yang belum?" |
-| `quilvian-uji-user-guide` | Menguji satu sub menu. Bila aman, membuat User Guide PDF dan rekaman; bila ada error, menganalisis penyebabnya (data atau source code) dan membuat laporan masalah | "testing menu ini lalu buat user guide", "buatkan laporan error", "uji ulang sesudah diperbaiki" |
+| `quilvian-uji-user-guide` | Menguji satu sub menu. Bila aman, membuat User Guide PDF dan rekaman; bila ada error, menentukan jenis error dan yang menanganinya, lalu membuat laporan masalah | "testing menu ini lalu buat user guide", "buatkan laporan error", "uji ulang sesudah diperbaiki" |
 
 Semua skill opsional. Claude memakainya bila diminta atau bila permintaannya jelas cocok.
 

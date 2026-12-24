@@ -24,11 +24,11 @@ Cara menentukan isinya ada di [analisis-masalah.md](analisis-masalah.md).
 | --- | --- | --- |
 | `temuan` | Judul masalah dalam satu kalimat | Semua |
 | `tingkat` | `Tinggi`, `Sedang`, atau `Rendah` | Semua |
-| `jenis` | `Data belum siap`, `Source code rusak`, atau `Belum pasti` | Tinggi, Sedang |
+| `jenis` | Salah satu jenis error di [analisis-masalah.md](analisis-masalah.md), ditulis persis | Tinggi, Sedang |
 | `langkah`, `hasil`, `harapan`, `saran` | Cara mengulang, yang terjadi, yang seharusnya, usulan perbaikan | Tinggi, Sedang |
-| `penyebab`, `bukti` | Penyebab dan dasar kesimpulannya | Data belum siap, Source code rusak |
-| `lokasi` | Berkas dan baris kode | Source code rusak |
-| `perluDicek` | Pemeriksaan yang masih kurang | Belum pasti |
+| `penyebab`, `bukti` | Penyebab dan dasar kesimpulannya | Semua jenis selain Perlu pengecekan lanjutan |
+| `lokasi` | Berkas dan baris kode | Aturan proses, Fungsi, dan Tampilan belum sesuai |
+| `perluDicek` | Pemeriksaan yang masih kurang | Perlu pengecekan lanjutan |
 | `menu`, `gambar`, `rekaman`, `kode`, `pemilik` | Gambar dari `folderGambar` disalin ke folder laporan dengan nama kode error. `kode` bawaannya E-01, E-02, dan seterusnya. | Opsional |
 | `selesai` | Diisi sesudah lulus uji ulang, misalnya `"Diuji ulang 26 Des 2026, lulus"` | Masalah yang sudah beres |
 
