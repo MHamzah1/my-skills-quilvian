@@ -1,27 +1,30 @@
 #!/usr/bin/env node
 /**
- * Membuat dokumen uji dari satu berkas JSON: Excel test case, PDF User Guide, dan video MP4.
+ * Membuat dokumen uji dari satu berkas JSON: Excel test case, PDF laporan masalah, PDF User Guide, dan video MP4.
  *
- *   node buat-dokumen.mjs <testcase|guide|video|semua> <data.json> <folder-keluaran>
+ *   node buat-dokumen.mjs <semua|testcase|laporan|guide|video> <data.json> <folder-induk>
+ *
+ * Mode `semua` memilih sendiri. Masih ada masalah: laporan masalah. Aman: User Guide dan video.
+ * Hasilnya masuk ke <folder-induk>/Laporan-Error-<Judul>/ atau <folder-induk>/User-Guide-<Judul>/.
  *
  * Tanpa pustaka npm. PDF dan video memakai Google Chrome (variabel CHROME bila letaknya khusus);
  * video juga memakai ffmpeg (variabel FFMPEG bila tidak ada di PATH).
  * Bentuk data.json ada di references/format-data.md.
  */
 import { execFileSync, spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { basename, dirname, isAbsolute, join, resolve } from "node:path";
+import { basename, dirname, extname, isAbsolute, join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import zlib from "node:zlib";
 
 const [mode, dataArg, outArg] = process.argv.slice(2);
-if (!["testcase", "guide", "video", "semua"].includes(mode) || !dataArg || !outArg) {
-  console.error("Pakai: node buat-dokumen.mjs <testcase|guide|video|semua> <data.json> <folder-keluaran>");
+const MODE = ["semua", "testcase", "laporan", "guide", "video"];
+if (!MODE.includes(mode) || !dataArg || !outArg) {
+  console.error(`Pakai: node buat-dokumen.mjs <${MODE.join("|")}> <data.json> <folder-induk>`);
   process.exit(2);
 }
 const dataPath = resolve(dataArg);
-const out = resolve(outArg);
 const teks = readFileSync(dataPath, "utf8").replace(/^\uFEFF/, "");
 const D = JSON.parse(teks);
 if (/(password|kata sandi|sandi)\s*[:=]\s*\S/i.test(teks)) {
@@ -29,8 +32,9 @@ if (/(password|kata sandi|sandi)\s*[:=]\s*\S/i.test(teks)) {
   process.exit(1);
 }
 if (!D.judul) throw new Error("Kolom 'judul' wajib diisi di data.json");
-mkdirSync(out, { recursive: true });
-const slug = D.judul.replace(/[^\p{L}\p{N}]+/gu, "_").replace(/^_|_$/g, "");
+const slugkan = (s) => String(s).replace(/[^\p{L}\p{N}]+/gu, "_").replace(/^_|_$/g, "");
+const slug = slugkan(D.judul);
+let out; // diisi di akhir berkas: satu folder per laporan
 const imgDir = resolve(dirname(dataPath), D.folderGambar || ".");
 const esc = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const rich = (s) => esc(s).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
@@ -85,8 +89,93 @@ function chrome(args) {
   }
 }
 
-/* ---------- User Guide ---------- */
+/* ---------- Cetak PDF ---------- */
 const FONT = `Poppins,"Segoe UI",Arial,sans-serif`;
+const CSS = `@page{size:A4;margin:18mm 17mm;@bottom-left{content:"${D.judul.replace(/["\\]/g, "")}";font:9pt ${FONT};color:#667}@bottom-right{content:counter(page);font:9pt ${FONT};color:#667}}
+@page :first{@bottom-left{content:""}@bottom-right{content:""}}
+*{box-sizing:border-box}body{font:11pt/1.5 ${FONT};color:#17303a;margin:0;-webkit-print-color-adjust:exact}
+h1{font-size:30pt;line-height:1.2;margin:0 0 6mm}h2{font-size:19pt;color:#0b7285;margin:0 0 4mm;break-before:page;break-after:avoid}h3{font-size:13pt;margin:6mm 0 2mm;break-after:avoid}
+p{margin:0 0 3mm;white-space:pre-line}ol{margin:2mm 0;padding-left:8mm;break-after:avoid;break-inside:avoid}li{margin-bottom:1.5mm}.satu{break-inside:avoid}
+figure{margin:2mm auto 5mm;break-inside:avoid;text-align:center}svg{width:100%;max-height:125mm;border:1px solid #cfdfe3;border-radius:2mm}figcaption{font-size:10pt;color:#52707a;margin-top:1mm}
+table{border-collapse:collapse;width:100%;margin:2mm 0 4mm;font-size:10.5pt}th{background:#0b7285;color:#fff;text-align:left}td,th{border:1px solid #cfdfe3;padding:2mm 2.5mm;vertical-align:top}tr{break-inside:avoid}
+.note{background:#e8f5f8;border-radius:2mm;padding:3mm 4mm;margin:3mm 0 5mm;break-inside:avoid}
+.flow{display:flex;gap:1.5mm;margin:4mm 0;break-inside:avoid}.flow div{flex:1;border:1.5px solid #0b7285;border-radius:2mm;padding:2.5mm;font-size:10pt;line-height:1.35}.flow b{display:block;margin-bottom:1mm}.flow i{align-self:center;font-style:normal;color:#0b7285}
+.two{display:flex;gap:5mm;align-items:flex-start;break-inside:avoid}.two figure{flex:1}.two svg{max-height:100mm}
+.cover{height:250mm;display:flex;flex-direction:column;justify-content:center}.toc a{color:inherit;text-decoration:none;display:block;padding:1.8mm 0;border-bottom:1px solid #dfe9ec}.toc b{display:inline-block;width:10mm;color:#0b7285}`;
+function cetak(nama, isi, judul) {
+  const tmp = mkdtempSync(join(tmpdir(), "guide-")), pdf = join(out, nama);
+  try {
+    writeFileSync(join(tmp, "g.html"), `<!doctype html><html lang="id"><meta charset="utf-8"><title>${esc(judul)}</title>${isi}</html>`);
+    rmSync(pdf, { force: true });
+    chrome(["--no-pdf-header-footer", `--print-to-pdf=${pdf}`, String(pathToFileURL(join(tmp, "g.html")))]);
+  } finally { rmSync(tmp, { recursive: true, force: true }); }
+  if (!existsSync(pdf)) throw new Error("Chrome tidak menghasilkan PDF");
+  console.log(`PDF   : ${pdf}`);
+}
+
+/* ---------- Masalah dan syarat aman ---------- */
+const STATUS = ["Lulus", "Lulus dengan catatan", "Gagal", "Belum diuji"];
+const TINGKAT = ["Tinggi", "Sedang", "Rendah"];
+const PEMILIK = { "Data belum siap": "Admin atau pemilik data", "Source code rusak": "Developer", "Belum pasti": "Ditentukan setelah dicek" };
+const temuan = (D.temuan || []).map((t, i) => ({ ...t, kode: t.kode || `E-${String(i + 1).padStart(2, "0")}` }));
+const terbuka = temuan.filter((t) => !t.selesai);
+// Aman: semua aksi utama lulus dan sudah diuji, serta tidak ada masalah Tinggi atau Sedang yang masih terbuka.
+function penghalang() {
+  const tc = D.testCase || [];
+  if (!tc.length) return ["Belum ada test case, jadi belum ada bukti bahwa menu ini aman"];
+  return [
+    ...tc.filter((t) => t.utama !== false && ["Gagal", "Belum diuji"].includes(t.status)).map((t) => `${t.status}: ${t.skenario}`),
+    ...terbuka.filter((t) => t.tingkat !== "Rendah").map((t) => `${t.kode} (${t.tingkat}): ${t.temuan}`),
+  ];
+}
+function periksaStatus() {
+  const salah = (D.testCase || []).filter((t) => !STATUS.includes(t.status));
+  if (salah.length) throw new Error(`Status tidak dikenal pada: ${salah.map((t) => t.skenario).join("; ")}. Pakai: ${STATUS.join(", ")}`);
+  const tingkat = temuan.filter((t) => !TINGKAT.includes(t.tingkat));
+  if (tingkat.length) throw new Error(`Tingkat tidak dikenal pada: ${tingkat.map((t) => t.kode).join(", ")}. Pakai: ${TINGKAT.join(", ")}`);
+}
+// Jenis masalah harus punya bukti, supaya laporan tidak berisi tebakan.
+function periksaAnalisis() {
+  const kurang = [];
+  for (const t of terbuka) {
+    if (t.tingkat === "Rendah" && !t.jenis) continue;
+    const wajib = ["jenis", ...(t.tingkat === "Rendah" ? [] : ["langkah", "hasil", "harapan", "saran"]),
+      ...(t.jenis === "Belum pasti" ? ["perluDicek"] : ["penyebab", "bukti"]), ...(t.jenis === "Source code rusak" ? ["lokasi"] : [])];
+    const kosong = wajib.filter((k) => !t[k] || !t[k].length);
+    if (t.jenis && !PEMILIK[t.jenis]) kosong.push(`jenis harus salah satu dari: ${Object.keys(PEMILIK).join(", ")}`);
+    if (kosong.length) kurang.push(`  - ${t.kode} ${t.temuan}: ${kosong.join(", ")}`);
+  }
+  if (kurang.length) throw new Error(`Analisis masalah belum lengkap:\n${kurang.join("\n")}`);
+}
+function laporan() {
+  if (!temuan.length && !penghalang().length) throw new Error("Tidak ada masalah untuk dilaporkan");
+  periksaAnalisis();
+  if ((D.testCase || []).some((t) => t.status === "Gagal") && !terbuka.some((t) => t.tingkat !== "Rendah")) throw new Error("Ada test case Gagal, tetapi belum ada temuan Tinggi atau Sedang yang menganalisisnya");
+  const tabel = (kepala, baris, lebar) => `<table>${lebar ? `<colgroup>${lebar.map((w) => `<col style="width:${w}%">`).join("")}</colgroup>` : ""}<tr>${kepala.map((x) => `<th>${esc(x)}</th>`).join("")}</tr>${baris.map((b) => `<tr>${b.map((c) => `<td>${rich(c ?? "-")}</td>`).join("")}</tr>`).join("")}</table>`;
+  const utama = TINGKAT.slice(0, 2).flatMap((k) => terbuka.filter((t) => t.tingkat === k));
+  const kecil = terbuka.filter((t) => t.tingkat === "Rendah"), beres = temuan.filter((t) => t.selesai);
+  const belum = (D.testCase || []).filter((t) => t.status === "Belum diuji"), data = (D.masterData || []).filter((m) => m.status !== "Siap");
+  const jumlah = Object.keys(PEMILIK).map((j) => [j, utama.filter((t) => t.jenis === j)]).filter(([, x]) => x.length);
+  const butir = (label, v) => (v && v.length ? `<p${Array.isArray(v) && v.length > 1 ? ' class="l"' : ""}><b>${label}:</b> ${Array.isArray(v) && v.length > 1 ? `</p><ol>${v.map((x) => `<li>${rich(x)}</li>`).join("")}</ol>` : `${rich(v)}</p>`}` : "");
+  const rinci = (t) => {
+    const g = [].concat(t.gambar || []);
+    g.forEach((b, i) => copyFileSync(gambar(b).path, join(out, `${t.kode}_${slugkan(t.temuan).slice(0, 60)}${g.length > 1 ? `_${i + 1}` : ""}${extname(b).toLowerCase()}`)));
+    return `<section><h3>${esc(t.kode)} ${rich(t.temuan)}</h3><p class="tag"><span class="j${Object.keys(PEMILIK).indexOf(t.jenis)}">${esc(t.jenis)}</span> Prioritas ${esc(t.tingkat.toLowerCase())}. Diperbaiki oleh: ${esc(t.pemilik || PEMILIK[t.jenis])}</p>
+${butir("Menu", t.menu)}${butir("Langkah", t.langkah)}${butir("Hasil", t.hasil)}${butir("Seharusnya", t.harapan)}${butir(t.jenis === "Belum pasti" ? "Dugaan penyebab" : "Penyebab", t.penyebab)}${butir("Bukti", t.bukti)}${butir("Lokasi kode", t.lokasi)}${butir("Yang masih harus dicek", t.perluDicek)}${butir("Saran perbaikan", t.saran)}${butir("Rekaman", t.rekaman)}
+${g.map((b) => `<figure>${svg({ berkas: b })}</figure>`).join("")}</section>`;
+  };
+  cetak(`Laporan_Error_${slug}.pdf`, `<style>${CSS}h2{break-before:auto;margin-top:9mm}section{margin-bottom:7mm}section svg{max-height:75mm}.tag,.l{break-after:avoid}.tag{color:#52707a}.tag span{color:#fff;border-radius:1mm;padding:.6mm 2mm;font-weight:700}.j0{background:#b35c00}.j1{background:#c92a2a}.j2{background:#5c6b70}ol{margin:0 0 3mm}</style><body>
+<h1>Laporan Error<br>${esc(D.judul)}</h1><p>${esc([D.sistem, D.tanggal].filter(Boolean).join("\n"))}</p>
+<p>${utama.length ? `Ada ${utama.length} masalah yang harus diperbaiki: ${jumlah.map(([j, x]) => `${x.length} ${j.toLowerCase()}`).join(", ")}.` : "Tidak ada masalah prioritas tinggi atau sedang, tetapi pengujian belum tuntas."} User Guide belum dibuat sampai menu ini aman.</p>
+${utama.length ? tabel(["Kode", "Masalah", "Jenis", "Prioritas"], utama.map((t) => [t.kode, t.temuan, t.jenis, t.tingkat]), [10, 50, 25, 15]) + `<h2>Rincian masalah</h2>${utama.map(rinci).join("")}` : ""}
+${data.length ? `<h2>Data yang belum siap</h2>${tabel(["Data", "Status", "Kondisi", "Tindakan"], data.map((m) => [m.data, m.status, m.kondisi, m.tindakan]))}` : ""}
+${kecil.length ? `<h2>Perbaikan kecil</h2>${tabel(["Kode", "Masalah", "Menu", "Saran"], kecil.map((t) => [t.kode, t.temuan, t.menu, t.saran]))}` : ""}
+${beres.length ? `<h2>Sudah diperbaiki</h2>${tabel(["Kode", "Masalah", "Hasil uji ulang"], beres.map((t) => [t.kode, t.temuan, t.selesai]))}` : ""}
+${belum.length ? `<h2>Belum diuji</h2>${tabel(["Menu", "Skenario", "Alasan"], belum.map((t) => [t.menu, t.skenario, t.aktual]))}` : ""}
+${D.dataTertinggal?.length ? `<h2>Data uji yang tertinggal</h2>${tabel(["Jenis", "Nomor", "Status"], D.dataTertinggal.map((t) => [t.jenis, t.nomor, t.status]))}` : ""}</body>`, `Laporan Error ${D.judul}`);
+}
+
+/* ---------- User Guide ---------- */
 function blok(b) {
   if (b.teks) return `<p>${rich(b.teks)}</p>`;
   if (b.subjudul) return `<h3>${rich(b.subjudul)}</h3>`;
@@ -130,33 +219,12 @@ function guide() {
   const bab = D.guide?.bab;
   if (!bab?.length) throw new Error("guide.bab kosong di data.json");
   periksaBahasa(bab);
-  const css = `@page{size:A4;margin:18mm 17mm;@bottom-left{content:"${D.judul.replace(/["\\]/g, "")}";font:9pt ${FONT};color:#667}@bottom-right{content:counter(page);font:9pt ${FONT};color:#667}}
-@page :first{@bottom-left{content:""}@bottom-right{content:""}}
-*{box-sizing:border-box}body{font:11pt/1.5 ${FONT};color:#17303a;margin:0;-webkit-print-color-adjust:exact}
-h1{font-size:30pt;line-height:1.2;margin:0 0 6mm}h2{font-size:19pt;color:#0b7285;margin:0 0 4mm;break-before:page;break-after:avoid}h3{font-size:13pt;margin:6mm 0 2mm;break-after:avoid}
-p{margin:0 0 3mm;white-space:pre-line}ol{margin:2mm 0;padding-left:8mm;break-after:avoid;break-inside:avoid}li{margin-bottom:1.5mm}.satu{break-inside:avoid}
-figure{margin:2mm auto 5mm;break-inside:avoid;text-align:center}svg{width:100%;max-height:125mm;border:1px solid #cfdfe3;border-radius:2mm}figcaption{font-size:10pt;color:#52707a;margin-top:1mm}
-table{border-collapse:collapse;width:100%;margin:2mm 0 4mm;font-size:10.5pt}th{background:#0b7285;color:#fff;text-align:left}td,th{border:1px solid #cfdfe3;padding:2mm 2.5mm;vertical-align:top}tr{break-inside:avoid}
-.note{background:#e8f5f8;border-radius:2mm;padding:3mm 4mm;margin:3mm 0 5mm;break-inside:avoid}
-.flow{display:flex;gap:1.5mm;margin:4mm 0;break-inside:avoid}.flow div{flex:1;border:1.5px solid #0b7285;border-radius:2mm;padding:2.5mm;font-size:10pt;line-height:1.35}.flow b{display:block;margin-bottom:1mm}.flow i{align-self:center;font-style:normal;color:#0b7285}
-.two{display:flex;gap:5mm;align-items:flex-start;break-inside:avoid}.two figure{flex:1}.two svg{max-height:100mm}
-.cover{height:250mm;display:flex;flex-direction:column;justify-content:center}.toc a{color:inherit;text-decoration:none;display:block;padding:1.8mm 0;border-bottom:1px solid #dfe9ec}.toc b{display:inline-block;width:10mm;color:#0b7285}`;
-  const html = `<!doctype html><html lang="id"><meta charset="utf-8"><title>${esc(D.judul)}</title><style>${css}</style><body>
+  cetak(`User_Guide_${slug}.pdf`, `<style>${CSS}</style><body>
 <div class="cover"><h1>Panduan Pengguna<br>${esc(D.judul)}</h1><p>${esc([D.guide.untuk && `Disusun untuk ${D.guide.untuk}`, D.sistem, D.tanggal].filter(Boolean).join("\n"))}</p><div class="toc">${bab.map((b, i) => `<a href="#b${i}"><b>${i + 1}</b>${esc(b.judul)}</a>`).join("")}</div></div>
-${bab.map((b, i) => `<h2 id="b${i}">${i + 1}. ${esc(b.judul)}</h2>${susun(b.isi)}`).join("")}</body></html>`;
-  const tmp = mkdtempSync(join(tmpdir(), "guide-"));
-  const pdf = join(out, `User_Guide_${slug}.pdf`);
-  try {
-    writeFileSync(join(tmp, "g.html"), html);
-    rmSync(pdf, { force: true });
-    chrome(["--no-pdf-header-footer", `--print-to-pdf=${pdf}`, String(pathToFileURL(join(tmp, "g.html")))]);
-  } finally { rmSync(tmp, { recursive: true, force: true }); }
-  if (!existsSync(pdf)) throw new Error("Chrome tidak menghasilkan PDF");
-  console.log(`PDF   : ${pdf}`);
+${bab.map((b, i) => `<h2 id="b${i}">${i + 1}. ${esc(b.judul)}</h2>${susun(b.isi)}`).join("")}</body>`, D.judul);
 }
 
 /* ---------- Excel test case ---------- */
-const STATUS = ["Lulus", "Lulus dengan catatan", "Gagal", "Belum diuji"];
 const huruf = (i) => (i < 26 ? "" : String.fromCharCode(64 + Math.floor(i / 26))) + String.fromCharCode(65 + (i % 26));
 function lembar(kepala, baris, lebar, { beku = 1, cf = "", extra = "", filter = true } = {}) {
   const sel = (v, r, c, s) => v && typeof v === "object"
@@ -189,8 +257,6 @@ function crc(buf) {
 function testcase() {
   const tc = D.testCase || [];
   if (!tc.length) throw new Error("testCase kosong di data.json");
-  const salah = tc.filter((t) => !STATUS.includes(t.status));
-  if (salah.length) throw new Error(`Status tidak dikenal pada: ${salah.map((t) => t.skenario).join("; ")}. Pakai: ${STATUS.join(", ")}`);
   const n = tc.length + 1;
   const langkah = (v) => (Array.isArray(v) ? v.map((x, i) => `${i + 1}. ${x}`).join("\n") : v || "-");
   const lb = [
@@ -200,7 +266,7 @@ function testcase() {
         extra: `<dataValidations count="1"><dataValidation type="list" allowBlank="1" sqref="C2:C${n}"><formula1>"${STATUS.join(",")}"</formula1></dataValidation></dataValidations>` })],
     ["Kesiapan Master Data", lembar(["Data", "Status", "Kondisi saat diperiksa", "Tindakan"], (D.masterData || []).map((m) => [m.data, m.status, m.kondisi, m.tindakan || "-"]), [30, 18, 52, 52],
       { cf: aturan("B2:B500", [["Siap", 0], ["Perlu dicek", 1], ["Perlu perbaikan", 2], ["Belum ada", 2], ["Belum diperiksa", 3]]) })],
-    ["Temuan", lembar(["ID", "Temuan", "Tingkat", "Menu", "Sumber", "Saran"], (D.temuan || []).map((t, i) => [`T-${String(i + 1).padStart(2, "0")}`, t.temuan, t.tingkat, t.menu, t.sumber, t.saran || "-"]), [8, 60, 18, 24, 26, 48], { beku: 2 })],
+    ["Temuan", lembar(["ID", "Temuan", "Jenis masalah", "Tingkat", "Menu", "Penyebab", "Bukti", "Lokasi kode", "Saran", "Status"], temuan.map((t) => [t.kode, t.temuan, t.jenis || "-", t.tingkat, t.menu, t.penyebab || t.perluDicek || "-", t.bukti || "-", [].concat(t.lokasi || "-").join("\n"), t.saran || "-", t.selesai || "Terbuka"]), [8, 46, 20, 12, 24, 44, 44, 40, 44, 24], { beku: 2 })],
     ["Ringkasan", lembar(["Status", "Jumlah"], [...STATUS.map((s, i) => [s, { f: `COUNTIF('Test Case'!$C$2:$C$${n},A${i + 2})`, v: tc.filter((t) => t.status === s).length }]), ["Total", { f: "SUM(B2:B5)", v: tc.length }]], [26, 12], { filter: false })],
   ];
   const X = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>', O = "http://schemas.openxmlformats.org/", R = `${O}officeDocument/2006/relationships`, M = `${O}spreadsheetml/2006/main`;
@@ -251,9 +317,18 @@ function video() {
 }
 
 try {
+  periksaStatus();
+  const halang = penghalang(), aman = !halang.length;
+  const daftar = halang.map((h) => `  - ${h}`).join("\n");
+  if (["guide", "video"].includes(mode) && !aman) throw new Error(`User Guide ditahan karena menu ini belum aman:\n${daftar}\nBuat laporan masalah dulu dengan mode "laporan".`);
+  const buatLaporan = mode === "laporan" || (mode !== "guide" && mode !== "video" && !aman);
+  out = join(resolve(outArg), `${buatLaporan ? "Laporan-Error" : "User-Guide"}-${slug.replace(/_/g, "-")}`);
+  mkdirSync(out, { recursive: true });
+  console.log(aman ? "Hasil : AMAN" : `Hasil : ADA MASALAH (${halang.length})\n${daftar}`);
   if (mode === "testcase" || mode === "semua") testcase();
-  if (mode === "guide" || mode === "semua") guide();
-  if (mode === "video" || mode === "semua") video();
+  if (mode === "laporan" || (mode === "semua" && !aman)) laporan();
+  if (mode === "guide" || (mode === "semua" && aman)) guide();
+  if (mode === "video" || (mode === "semua" && aman && D.video?.length)) video();
 } catch (e) {
   console.error(`GAGAL (${basename(dataPath)}): ${e.message}`);
   process.exit(1);

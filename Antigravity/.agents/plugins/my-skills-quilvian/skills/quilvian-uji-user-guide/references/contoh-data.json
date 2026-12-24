@@ -15,8 +15,15 @@
     { "data": "Unit organisasi", "status": "Siap", "kondisi": "Unit yang diuji aktif", "tindakan": "-" }
   ],
   "temuan": [
-    { "temuan": "Uraian masalah", "tingkat": "Sedang", "menu": "Batch Formasi Awal", "sumber": "Terlihat saat uji", "saran": "Usulan perbaikan" }
+    {
+      "temuan": "Batch tidak bisa diajukan", "tingkat": "Tinggi", "jenis": "Data belum siap", "menu": "Batch Formasi Awal",
+      "langkah": ["Buka batch berstatus Draf", "Klik Ajukan"], "hasil": "Muncul pesan alur persetujuan tidak ditemukan", "harapan": "Batch masuk ke antrean penyetuju",
+      "penyebab": "Alur persetujuan batch belum diaktifkan", "bukti": "Layar pengaturan alur persetujuan tidak memuat jenis dokumen ini",
+      "saran": "Aktifkan alur persetujuannya, lalu uji ulang", "rekaman": "01_Batch.gif", "selesai": "Diuji ulang 24 Des 2026, lulus"
+    },
+    { "temuan": "Judul halaman terpotong", "tingkat": "Rendah", "menu": "Batch Formasi Awal", "saran": "Rapikan jarak judul" }
   ],
+  "dataTertinggal": [{ "jenis": "Batch formasi", "nomor": "IFB-000001", "status": "Disetujui" }],
   "guide": {
     "untuk": "Nama Rumah Sakit",
     "bab": [

@@ -25,7 +25,7 @@ satu dokumen plan-repair setiap kali testing menemukan masalah.
 | `quilvian-testing` | Menguji hasil kerja | "tolong diuji", "cek di browser" |
 | `quilvian-plan-repair` | Testing menemukan masalah, atau ada bug di layar yang sudah berjalan | "uji gagal, tolong perbaiki", "ada error di layar ini, perbaiki" |
 | `quilvian-finishing` | Merapikan halaman menu satu per satu (tabel mengikuti Unit Layanan, detail mengikuti Detail Departemen) dan melihat status yang sudah selesai | "finishing halaman Lowongan", "lanjut halaman berikutnya", "halaman mana yang belum?" |
-| `quilvian-uji-user-guide` | Menguji satu menu dengan akun testing lalu membuat test case, video, dan User Guide PDF | "testing menu ini lalu buat user guide", "buatkan test case dan panduan PDF" |
+| `quilvian-uji-user-guide` | Menguji satu sub menu. Bila aman, membuat User Guide PDF dan rekaman; bila ada error, menganalisis penyebabnya (data atau source code) dan membuat laporan masalah | "testing menu ini lalu buat user guide", "buatkan laporan error", "uji ulang sesudah diperbaiki" |
 
 Semua skill opsional. Claude memakainya bila diminta atau bila permintaannya jelas cocok.
 
@@ -94,7 +94,7 @@ Pilih salah satu cara (A atau B) saja; memasang keduanya membuat skill tampil du
 | `cdp-lib.mjs` | `skills/quilvian-testing/scripts/` | Pustaka uji: login, `check()` berstatus PASS/FAIL, screenshot, isi form, cegat POST |
 | `diag-mobile.mjs` | `skills/quilvian-testing/scripts/` | Mencari elemen yang melebarkan halaman di lebar ponsel |
 | `baseline-unit-test.ps1` | `skills/quilvian-testing/scripts/` | Membandingkan unit test yang gagal sekarang dengan HEAD |
-| `buat-dokumen.mjs` | `skills/quilvian-uji-user-guide/scripts/` | Membuat Excel test case, PDF User Guide, dan video MP4 dari satu `data.json` |
+| `buat-dokumen.mjs` | `skills/quilvian-uji-user-guide/scripts/` | Memeriksa apakah menu sudah aman, lalu membuat Excel test case beserta PDF laporan masalah atau PDF User Guide dan video MP4 dari satu `data.json` |
 
 Skrip uji browser disalin ke `QuilvianSystemFrontendDev/test-with-agy/scripts/` sebelum dipakai,
 karena butuh `node_modules` proyek dan aturan Quilvian menyimpan bukti uji hanya di `test-with-agy`.

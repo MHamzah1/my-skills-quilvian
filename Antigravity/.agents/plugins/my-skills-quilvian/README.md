@@ -11,5 +11,5 @@ Bundle 8 skill alur kerja cepat Quilvian untuk Google Antigravity:
   (`Testing -> Masalah -> Plan & Repair (.md) -> Implementasi -> Testing ulang`)
 - `quilvian-finishing` — merapikan halaman menu satu per satu dan mengingat statusnya di
   `STATUS_FINISHING_HALAMAN.md`
-- `quilvian-uji-user-guide` — menguji satu menu lalu membuat test case Excel, video edukasi, dan
-  User Guide PDF
+- `quilvian-uji-user-guide` — menguji satu sub menu, lalu membuat User Guide PDF bila aman
+  atau laporan masalah beserta analisisnya bila ada error

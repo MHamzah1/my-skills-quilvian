@@ -35,4 +35,4 @@ Setiap bab pekerjaan berisi: kapan menu dipakai, langkah bergambar, lalu catatan
 
 Bila kekurangan aplikasi memengaruhi cara kerja pengguna, tulis langkah amannya saja. Contoh: "Buka dan baca dokumennya sebelum memberi keputusan", bukan "Dialog persetujuan belum menampilkan ringkasan". Kekurangannya tetap dilaporkan ke pengguna skill.
 
-Langkah yang belum diuji tetap harus benar menurut kode, dan disebut di laporan akhir. Jangan menulisnya seolah sudah terbukti.
+User Guide hanya memuat langkah yang sudah diuji dan lulus. Bila sebuah langkah belum diuji, uji dulu.
